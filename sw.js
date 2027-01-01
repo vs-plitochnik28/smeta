@@ -1,8 +1,9 @@
 // Офлайн-режим. Все файлы одной версии скачиваются вместе и меняются вместе.
 // При каждом обновлении приложения нужно увеличить номер в CACHE.
-const CACHE = 'smeta-v12';
+const CACHE = 'smeta-v13';
 const FILES = ['./', './index.html', './plan.js', './three.min.js', './manifest.json', './icon-192.png', './icon-512.png',
-  './apple-touch-icon.png', './fonts/manrope-cyrillic.woff2', './fonts/manrope-latin.woff2', './fonts/manrope-latin-ext.woff2'];
+  './apple-touch-icon.png', './fonts/manrope-cyrillic.woff2', './fonts/manrope-latin.woff2', './fonts/manrope-latin-ext.woff2',
+  './fonts/tenor-cyrillic.woff2', './fonts/tenor-latin.woff2', './doc-marble.jpg', './doc-gold.jpg', './doc-logo.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

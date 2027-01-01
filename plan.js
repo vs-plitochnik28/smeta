@@ -12,6 +12,8 @@ const fmt = x => r1(x).toLocaleString('ru-RU');
 const TYPES = {
   duct: ['Короб', 30, 30, 250, 0, 0, 1, '#e2d9c4'],
   part: ['Перегородка', 10, 100, 250, 0, 0, 1, '#e2d9c4'],
+  niche: ['Ниша с полочками', 60, 12, 60, 110, 0, 1, '#e2d9c4'],
+  shelf: ['Полочка', 30, 12, 1, 120, 0, 1, '#d8cbb0'],
   box: ['Инсталляция (короб)', 100, 20, 120, 0, 0, 1, '#e4e2dc'],
   wc: ['Унитаз подвесной', 36, 53, 34, 8, 0, 0, '#ffffff'],
   sink: ['Раковина с тумбой', 60, 45, 85, 0, 0, 0, '#765548'],
@@ -28,7 +30,7 @@ const FACES = { tray: ['top', 'front', 'left', 'right'], bath: ['front', 'left',
 const opName = q => q.win ? 'Окно' : 'Дверь';
 const FNAME = { top: 'верх', front: 'перед', left: 'левый бок', right: 'правый бок' };
 // Короба и перегородки: контур сверху ('plan') или сбоку ('prof'), вытянутый в объём
-const GEN = { duct: 1, part: 1 };
+const GEN = { duct: 1, part: 1, shelf: 1 };
 const SHAPES = { rect: 'Прямоугольный', L: 'Угловой, Г-образный', cut: 'Со срезанным углом', tri: 'Треугольный', step: 'Со ступенькой', U: 'П-образный, с проходом', free: 'Своя форма по точкам' };
 const isProf = o => o.shape === 'step' || o.shape === 'U' || o.shape === 'free' && o.axis === 'prof';
 const profSide = o => o.w < o.d; // профиль виден с торца стены или спереди: по большей стороне
@@ -76,8 +78,15 @@ function genFaces(o) {
   });
   return F;
 }
+// Полочки в нише: высота от низа ниши, пустые ширина и глубина = во всю нишу
+function shelvesOf(o, dep = o.d) {
+  const L = o.shelves || [], sum = L.reduce((a, q) => a + Math.max(.3, q.t || 1), 0), gap = Math.max(0, (o.h - sum) / (L.length + 1)); let y = gap;
+  return L.map(q => { const t = Math.min(o.h, Math.max(.3, q.t || 1)), w = Math.min(o.w, q.w || o.w), d = Math.min(dep, q.d || dep), r = { t, w, d, x: Math.max(0, Math.min(q.x ?? (o.w - w) / 2, o.w - w)), y: Math.max(0, Math.min(o.even ? y : q.y || 0, o.h - t)) }; y += t + gap; return r; });
+}
 const toRoom = (i, u, v, D) => [[u, v], [D.L - v, u], [D.L - u, D.W - v], [v, D.W - u]][i];
 const box2 = ps => { const x = Math.min(...ps.map(p => p[0])), y = Math.min(...ps.map(p => p[1])); return { x, y, w: Math.max(...ps.map(p => p[0])) - x, h: Math.max(...ps.map(p => p[1])) - y }; };
+// В каких предметах можно утопить нишу
+const HOST = o => o.type === 'box' || (o.type === 'duct' || o.type === 'part') && (!o.shape || o.shape === 'rect');
 const SURF = ['w0', 'w1', 'w2', 'w3'];
 const newLay = tile => ({ tile, rot: false, pat: 'grid', ox: 0, oy: 0, top: null });
 
@@ -267,6 +276,12 @@ function build(room, p) {
   const D = dims(room), P = room.plan, tiles = Object.fromEntries(p.tiles.map(t => [t.id, t])), thr = p.minCut;
   const ok = D.L >= 30 && D.W >= 30 && D.H >= 30; if (!ok) return { ok, D, surfs: [], objs: [] };
   const objs = P.objects.map(o => { const b = aabb(o, D); return { o, b, t: touch(b, D) }; });
+  for (const x of objs) if (x.o.type === 'niche') {
+    const { o } = x, b = x.b = { ...aabb({ ...o, dist: 0 }, D) }, r = { x: b.u, y: b.y0, w: o.w, h: o.h }, front = q => q.b.t + q.o.d; x.t = { ['w' + o.wall]: r };
+    const over = objs.filter(q => q.o.type !== 'niche' && q.o.wall === o.wall && HOST(q.o) && q.b.u < r.x + r.w - .1 && q.b.u + q.o.w > r.x + .1 && q.b.y0 < r.y + r.h - .1 && q.b.y1 > r.y + .1).sort((a, c) => front(c) - front(a))[0];
+    const inn = over && r.x > over.b.u - .1 && r.x + r.w < over.b.u + over.o.w + .1 && r.y > over.b.y0 - .1 && r.y + r.h < over.b.y1 + .1;
+    x.nd = Math.max(1, o.d); if (inn) { x.host = over; x.nd = Math.max(1, Math.min(o.d, over.o.d)); b.t = front(over); (over.cuts ||= []).push({ x: r.x - over.b.u, y: r.y - over.b.y0, w: r.w, h: r.h }); } else if (over) x.clash = over.o.name;
+  }
   const ops = [];
   room.openings.forEach((o, i) => { const w = r1((o.w || 0) * 100), h = r1((o.h || 0) * 100), len = wallLen(D, o.wall); if (!w || !h) return; for (let k = 0; k < Math.min(20, o.n || 0); k++) { const x = Math.max(0, Math.min((o.x ?? (len - w) / 2) + k * (w + 10), len - w)); ops.push({ i, k, id: 'p:' + i, wall: o.wall, x, y: Math.min(o.y || 0, Math.max(0, D.H - h)), w, h, win: (o.y || 0) > 0 }); } });
   const surfs = [], LS = lays(room, p, D);
@@ -274,29 +289,56 @@ function build(room, p) {
     const wall = id !== 'floor', i = wall ? +id[1] : -1, w = wall ? wallLen(D, i) : D.L, h = wall ? D.H : D.W;
     const op = ops.filter(o => o.wall === i), foot = objs.filter(x => x.o.cut && x.t[id]).flatMap(x => GEN[x.o.type] ? genFoot(x, id, D) : [x.t[id]]);
     const zones = P.zones.filter(z => z.surf === id).map(z => { const x = Math.max(0, Math.min(z.x, w)), y = Math.max(0, Math.min(z.y, h)); return { z, r: { x, y, w: Math.max(0, Math.min(z.w, w - x)), h: Math.max(0, Math.min(z.h, h - y)) } }; });
-    const holes = [...op, ...foot], l = LS.l[id], rect = { x: 0, y: 0, w, h: wall && l.top ? Math.min(h, l.top) : h };
-    const s = { id, name: wall ? 'Стена ' + (i + 1) : 'Пол', wall, w, h, ops: op, foot, objs: objs.filter(x => x.t[id]), regions: [], rect, holes: [...holes, ...zones.map(z => z.r)], match: LS.m[id], fixX: !!LS.m[id], sharedY: wall && P.sync, plan: wall ? null : ops };
+    const cuts = objs.filter(x => x.o.type === 'niche' && !x.host && x.t[id]).map(x => x.t[id]), holes = [...op, ...foot, ...cuts], l = LS.l[id], rect = { x: 0, y: 0, w, h: wall && l.top ? Math.min(h, l.top) : h };
+    const s = { id, name: wall ? 'Стена ' + (i + 1) : 'Пол', wall, w, h, ops: op, foot: [...foot, ...cuts], cuts, objs: objs.filter(x => x.t[id]), regions: [], rect, holes: [...holes, ...zones.map(z => z.r)], match: LS.m[id], fixX: !!LS.m[id], sharedY: wall && P.sync, plan: wall ? null : ops };
     if (tiles[l.tile]) s.regions.push(lay(rect, s.holes, tiles[l.tile], l, thr));
     zones.forEach((z, n) => { if (!tiles[z.z.lay.tile]) return; const hz = [...holes, ...zones.slice(n + 1).map(q => q.r)], reg = lay(z.r, hz, tiles[z.z.lay.tile], z.z.lay, thr); reg.zone = z.z.id; s.regions.push(reg); surfs.push({ id: 'z:' + z.z.id, view: true, name: z.z.name, wall, w: z.r.w, h: z.r.h, dx: z.r.x, dy: z.r.y, ops: [], foot: [], objs: [], regions: [reg], rect: z.r, holes: hz }); });
     surfs.push(s);
   }
   for (const x of objs) {
-    const { o, b } = x, t = tiles[o.lay.tile]; x.faces = {}; if (GEN[o.type]) { genSurfs(x, t, LS.l, tiles, P.sync, D, thr).forEach(s => surfs.push(s)); continue; } if (!t) continue;
+    const { o, b } = x, t = tiles[o.lay.tile]; x.faces = {}; if (o.type === 'niche') continue; if (GEN[o.type]) { genSurfs(x, t, LS.l, tiles, P.sync, D, thr).forEach(s => surfs.push(s)); continue; } if (!t) continue;
     const len = wallLen(D, o.wall), skip = { left: b.u < .5, right: b.u + o.w > len - .5, top: b.y1 > D.H - .5 };
     const list = (FACES[o.type] || ['front', 'left', 'right', 'top']).filter(f => !skip[f]), main = o.type === 'tray' ? 'top' : 'front';
     const L = objLay(o, b, t, LS.l['w' + o.wall], P.sync), mr = { x: 0, y: 0, w: o.w, h: main === 'top' ? o.d : o.h }, fall = o.type === 'tray' ? fallOf(o) : null;
-    const mh = fall ? [fall.q] : [], M = lay(mr, mh, t, L.l, thr); if (fall) for (const q of M.pieces) if (fall.lines.some(a => crosses(a, q.bx + .3, q.by + .3, q.bx + q.bw - .3, q.by + q.bh - .3))) { q.diag = true; if (q.full) { q.full = false; M.full--; } }
+    const mh = fall ? [fall.q] : x.cuts || [], M = lay(mr, mh, t, L.l, thr); if (fall) for (const q of M.pieces) if (fall.lines.some(a => crosses(a, q.bx + .3, q.by + .3, q.bx + q.bw - .3, q.by + q.bh - .3))) { q.diag = true; if (q.full) { q.full = false; M.full--; } }
     for (const f of list) {
       const w = f === 'front' || f === 'top' ? o.w : o.d, h = f === 'top' ? o.d : o.h, rect = { x: 0, y: 0, w, h }, z = sizeOf(t, L.l);
       // Швы главной грани переходят на соседние
       let l = L.l; if (f !== main) { if (main === 'top') l = f === 'front' ? { ...L.l, oy: 0 } : { ...L.l, pat: 'grid', rot: !L.l.rot, oy: 0, ox: f === 'left' ? L.l.oy : w - L.l.oy - z.th }; else if (f === 'top') l = { ...L.l, pat: 'grid', oy: best(rect, [], t, { ...L.l, pat: 'grid' }, thr, true).oy }; else l = { ...L.l, ox: best(rect, [], t, L.l, thr, true).ox }; }
       const reg = f === main ? M : lay(rect, [], t, l, thr);
-      const s = { id: f === main ? 'o:' + o.id : 'f:' + o.id + ':' + f, face: f, side: f !== main, name: o.name + (f === main ? '' : ', ' + FNAME[f]), wall: f !== 'top', w, h, ops: [], foot: [], objs: [], regions: [reg], rect, holes: f === main ? mh : [], fixX: L.fixX, fixY: L.fixY, center: L.center, fall: f === main ? fall : null };
+      const s = { id: f === main ? 'o:' + o.id : 'f:' + o.id + ':' + f, face: f, side: f !== main, name: o.name + (f === main ? '' : ', ' + FNAME[f]), wall: f !== 'top', w, h, ops: [], foot: f === main && x.cuts || [], cuts: f === main ? x.cuts : null, objs: [], regions: [reg], rect, holes: f === main ? mh : [], fixX: L.fixX, fixY: L.fixY, center: L.center, fall: f === main ? fall : null };
       surfs.push(s); x.faces[f] = s;
     }
   }
+  for (const x of objs) if (x.o.type === 'niche') nicheSurfs(x, tiles, LS.l, P.sync, thr).forEach(s => surfs.push(s));
   const order = s => s.id === 'floor' ? 0 : s.id[0] === 'w' ? 1 : s.id[0] === 'o' ? 2 : 3;
   return { ok, D, surfs: surfs.sort((a, b) => order(a) - order(b)), objs, ops };
+}
+
+// Внутренние грани ниши и полочки. Начало координат: левый нижний угол ниши на лицевой плоскости, глубина уходит в минус
+function nicheSurfs(x, tiles, L, sync, thr) {
+  const { o } = x, d = x.nd, W = o.w, H = o.h, t = tiles[o.lay.tile], st = tiles[o.sl?.tile] || t, out = [];
+  const hs = x.host && (x.host.faces.front || x.host.gen?.find(s => s.cuts)), wl = x.host ? hs?.regions[0]?.lay : L['w' + o.wall], at = x.host ? { x: x.b.u - x.host.b.u, y: x.b.y0 - x.host.b.y0 } : { x: x.b.u, y: x.b.y0 };
+  const add = (key, name, quad, w, h, up, tile, lay0, main) => {
+    if (w < .3 || h < .3) return; const rect = { x: 0, y: 0, w, h }, q = Math.min(thr, w, h); let l = { ...lay0 }, same = false, reg = null;
+    if (tile) {
+      if (main && sync && wl && wl.tile === l.tile && wl.rot === l.rot) { l = { ...wl, top: null, oy: wl.oy - at.y, ox: wl.ox - at.x }; same = true; }
+      else if (!main) { const v = [false, true].map(rot => { const k = best(rect, [], tile, { ...l, rot, pat: 'grid' }, q, true); return { k, n: lay(rect, [], tile, k, q).pieces.length }; }); l = v[1].n < v[0].n ? v[1].k : v[0].k; }
+      reg = lay(rect, [], tile, l, q);
+    }
+    out.push({ id: main ? 'o:' + o.id : 'f:' + o.id + ':' + key, niche: true, quad, bg: tile ? tile.color : o.color, side: !main, name: main ? o.name : o.name + ', ' + name, wall: up, w, h, ops: [], foot: [], objs: [], regions: reg ? [reg] : [], rect, holes: [], fixX: same || !main, fixY: same || !main, shelves: main ? S : null });
+  };
+  const Q = (TL, TR, BR) => ({ TL, TR, BR }), S = shelvesOf(o, d);
+  add('b', '', Q([0, H, -d], [W, H, -d], [W, 0, -d]), W, H, true, t, o.lay, true);
+  add('l', 'левый бок', Q([0, H, 0], [0, H, -d], [0, 0, -d]), d, H, true, t, o.lay); add('r', 'правый бок', Q([W, H, -d], [W, H, 0], [W, 0, 0]), d, H, true, t, o.lay);
+  add('n', 'низ', Q([0, 0, -d], [W, 0, -d], [W, 0, 0]), W, d, false, t, o.lay); add('t', 'верх', Q([0, H, 0], [W, H, 0], [W, H, -d]), W, d, false, t, o.lay);
+  S.forEach((q, i) => {
+    const a = q.x, b = q.x + q.w, y1 = q.y + q.t, zb = -d, z = q.d - d, n = 'полочка ' + (i + 1), many = q.t > 1.5, e = (k, nm, quad, w, h, up, on) => { const c = out.length; add('s' + i + k, n + nm, quad, w, h, up, on ? st : null, o.sl?.tile ? o.sl : o.lay); if (!on && out[c]) { out[c].bg = st ? st.color : o.color; out[c].bare = true; } };
+    e('t', '', Q([a, y1, zb], [b, y1, zb], [b, y1, z]), q.w, q.d, false, true); e('b', ', низ', Q([a, q.y, z], [b, q.y, z], [b, q.y, zb]), q.w, q.d, false, many);
+    e('f', ', торец', Q([a, y1, z], [b, y1, z], [b, q.y, z]), q.w, q.t, true, many);
+    if (a > .3) e('l', ', левый торец', Q([a, y1, zb], [a, y1, z], [a, q.y, z]), q.d, q.t, true, many); if (b < W - .3) e('r', ', правый торец', Q([b, y1, z], [b, y1, zb], [b, q.y, zb]), q.d, q.t, true, many);
+  });
+  return x.gen = out;
 }
 
 function genFoot(x, id, D) {
@@ -311,18 +353,19 @@ function genSurfs(x, t, L, tiles, sync, D, thr) {
   // грани, прижатые к стенам, полу и потолку, не видны и не облицовываются
   const on = (F, k, v, s) => [F.TL, F.TR, F.BR].every(p => s > 0 ? p[k] > v - .5 : p[k] < v + .5);
   const F = genFaces(o).filter(f => !(on(f, 0, -b.u, -1) || on(f, 0, len - b.u, 1) || on(f, 2, -b.t, -1) || on(f, 2, dep - b.t, 1) || on(f, 1, -b.y0, -1) || on(f, 1, D.H - b.y0, 1)));
-  const main = F.reduce((a, f) => !a || (f.up ? 1e6 : 0) + f.w * f.h > (a.up ? 1e6 : 0) + a.w * a.h ? f : a, null), rows = sync && t && SURF.map(k => L[k]).find(q => q.tile === o.lay.tile && q.rot === o.lay.rot); let n = 1;
+  const sh = o.type === 'shelf', wgt = f => (f.up !== sh ? 1e6 : 0) + (sh && f.nm === 'верх' ? 1e6 : 0) + f.w * f.h, main = F.reduce((a, f) => !a || wgt(f) > wgt(a) ? f : a, null), rows = !sh && sync && t && SURF.map(k => L[k]).find(q => q.tile === o.lay.tile && q.rot === o.lay.rot); let n = 1;
   x.gen = F.map(f => {
-    const m = f === main, rect = { x: 0, y: 0, w: f.w, h: f.h }, low = Math.min(f.TL[1], f.BR[1]); let l = { ...o.lay }, fixX = false, fixY = false;
+    const m = f === main, bare = sh && !m && o.h <= 1.5, cut = x.cuts && f.up && Math.abs(f.TL[2] - o.d) < .01 && Math.abs(f.BR[2] - o.d) < .01 ? x.cuts : null, hl = cut || [], lim = sh ? Math.min(thr, f.w, f.h) : thr, rect = { x: 0, y: 0, w: f.w, h: f.h }, low = Math.min(f.TL[1], f.BR[1]); let l = { ...o.lay }, fixX = false, fixY = false;
     if (t) {
       if (f.up && rows) { l.oy = rows.oy - b.y0 - low; fixY = true; }
-      if (f.up && sync && ft) { // вертикальные швы продолжают швы пола под гранью
+      if (sh && m) l = [false, true].map(rot => ({ k: { ...l, rot: l.rot !== rot } })).map(v => ({ ...v, n: lay(rect, [], t, v.k, lim, f.mask).pieces.length })).reduce((a, b) => b.n < a.n ? b : a).k;
+      if (f.up && sync && ft && !sh) { // вертикальные швы продолжают швы пола под гранью
         const A = toRoom(o.wall, b.u + f.TL[0], b.t + f.TL[2], D), B = toRoom(o.wall, b.u + f.TR[0], b.t + f.TR[2], D), ax = Math.abs(A[1] - B[1]) < .05 ? 0 : Math.abs(A[0] - B[0]) < .05 ? 1 : -1;
         if (ax >= 0) { const T = (ax ? seams(ft, L.floor, 'y', D.W) : seams(ft, L.floor, 'x', D.L, Math.max(.5, Math.min(D.W - .5, A[1])))).map(v => (v - A[ax]) * Math.sign(B[ax] - A[ax])).filter(v => v > .5 && v < f.w - .5); if (T.length) { l.ox = follow(T, t, l, f.w).ox; fixX = true; } }
       }
-      if (!m) { const q = best(rect, [], t, l, thr, true); if (!fixX) l.ox = q.ox; if (!fixY) l.oy = q.oy; }
+      if (!m && !bare) { const q = best(rect, [], t, sh ? { ...l, rot: false } : l, lim, true); if (sh) l.rot = false; if (!fixX) l.ox = q.ox; if (!fixY) l.oy = q.oy; }
     }
-    return { id: m ? 'o:' + o.id : 'f:' + o.id + ':' + n, gen: true, quad: f, mask: f.mask, bg: o.color, side: !m && Math.min(f.w, f.h) < 15, name: m ? o.name : `${o.name}, ${f.nm || 'грань ' + ++n}`, wall: f.up, w: f.w, h: f.h, ops: [], foot: [], objs: [], regions: t ? [lay(rect, [], t, l, thr, f.mask)] : [], rect, holes: [], fixX: fixX || !m, fixY: fixY || !m };
+    return { id: m ? 'o:' + o.id : 'f:' + o.id + ':' + n, gen: true, quad: f, mask: f.mask, bg: bare && t ? t.color : o.color, cuts: cut, side: !m && (sh || Math.min(f.w, f.h) < 15), name: m ? o.name : `${o.name}, ${f.nm || 'грань ' + ++n}`, wall: f.up, w: f.w, h: f.h, ops: [], foot: hl, objs: [], regions: t && !bare ? [lay(rect, hl, t, l, lim, f.mask)] : [], rect, holes: hl, fixX: fixX || !m, fixY: fixY || !m };
   });
   x.gen.forEach((s, i) => { if (s.id[0] === 'f') s.id = 'f:' + o.id + ':' + i; });
   return x.gen;
@@ -400,6 +443,7 @@ function paint0(c, s, k, o = {}) {
   }
   for (const h of s.foot) R(h, '#a9a498');
   if (!o.noOps) for (const h of s.ops) paintOp(c, h, X(h.x), Y(h.y, h.h), k);
+  if (o.text && s.shelves) for (const q of s.shelves) { c.fillStyle = 'rgba(118,85,72,.85)'; c.fillRect(q.x * k, (s.h - q.y - q.t) * k, q.w * k, Math.max(3, q.t * k)); }
   if (s.fall) {
     const F = s.fall, g = s.regions[0], q = F.q; c.lineCap = 'round';
     if (g) { c.strokeStyle = g.tile.grout; c.lineWidth = Math.max(seam, g.j * k) * 1.25; for (const a of F.lines) { c.beginPath(); c.moveTo(X(a[0]), Y(a[1], 0)); c.lineTo(X(a[2]), Y(a[3], 0)); c.stroke(); } }
@@ -437,6 +481,7 @@ function draw2d(cv, s, W, maxH, dpr, active, vw = { z: 1, x: 0, y: 0 }) {
     if (s.id === 'floor' && x.poly) { x.poly.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0] * k, p[1] * k)); c.closePath(); } else c.rect(r.x * k + 1, y * k + 1, r.w * k - 2, r.h * k - 2); c.fill(); c.stroke();
     c.font = '700 12px Manrope, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.save(); c.beginPath(); c.rect(r.x * k, y * k, r.w * k, r.h * k); c.clip(); c.lineWidth = 4; c.strokeStyle = '#fff'; c.fillStyle = '#3a4f3f'; const ls = x.o.name.split(' '), fs = Math.max(8, Math.min(12, 12 * (r.w * k - 6) / Math.max(...ls.map(l => c.measureText(l).width)), (r.h * k - 4) / ls.length)); c.font = `700 ${fs}px Manrope, sans-serif`;
     if (r.h * k >= 11) ls.forEach((l, n) => { const q = [(r.x + r.w / 2) * k, (y + r.h / 2) * k + (n - (ls.length - 1) / 2) * fs * 1.1]; c.strokeText(l, ...q); c.fillText(l, ...q); }); c.restore();
+    if (x.o.type === 'niche') for (const q of shelvesOf(x.o, x.nd)) { c.fillStyle = '#765548'; c.fillRect((r.x + q.x) * k, (y + r.h - q.y - q.t) * k, q.w * k, Math.max(2.5, q.t * k)); }
     boxes.push({ id: x.o.id, x: r.x, y, w: r.w, h: r.h });
   }
   // На плане пола проёмы видны полосками вдоль стен
@@ -474,13 +519,20 @@ function view3d(T3, onPick, onMove) {
   const lam = (col, op) => new T3.MeshLambertMaterial({ color: col, transparent: op != null, opacity: op ?? 1 });
   const tex = s => {
     const k = Math.min(4, 1500 / Math.max(s.w, s.h)), c = document.createElement('canvas'); c.width = Math.max(8, Math.round(s.w * k)); c.height = Math.max(8, Math.round(s.h * k));
-    const x = c.getContext('2d'); paint(x, s, k, { seam: .8, noOps: true });
+    const x = c.getContext('2d'); x.scale(c.width / (s.w * k), c.height / (s.h * k)); paint(x, s, k, { seam: .8, noOps: true });
     if (s.id[0] === 'w') { x.font = '800 ' + 13 * k + 'px Manrope, sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(47,34,28,.5)'; x.fillText(s.id[1] * 1 + 1, s.w * k / 2, 17 * k); }
     const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; return t;
   };
-  const plane = (s, sel) => { const m = new T3.Mesh(new T3.PlaneGeometry(s.w, s.h), new T3.MeshLambertMaterial({ map: tex(s) })); m.userData.id = s.id; if (sel === s.id) { const e = new T3.LineSegments(new T3.EdgesGeometry(m.geometry), new T3.LineBasicMaterial({ color: '#a8492f' })); e.position.z = .4; m.add(e); } return m; };
+  // Плоскость с вырезами под ниши: прямоугольники вокруг них
+  function holed(w, h, cuts) {
+    let R = [{ x: 0, y: 0, w, h }]; for (const q of cuts) R = R.flatMap(a => { const x0 = Math.max(a.x, q.x), x1 = Math.min(a.x + a.w, q.x + q.w), y0 = Math.max(a.y, q.y), y1 = Math.min(a.y + a.h, q.y + q.h); return x1 <= x0 || y1 <= y0 ? [a] : [{ x: a.x, y: a.y, w: a.w, h: y0 - a.y }, { x: a.x, y: y1, w: a.w, h: a.y + a.h - y1 }, { x: a.x, y: y0, w: x0 - a.x, h: y1 - y0 }, { x: x1, y: y0, w: a.x + a.w - x1, h: y1 - y0 }].filter(b => b.w > .001 && b.h > .001); });
+    const P = [], U = [], N = [], I = []; for (const r of R) { const n = P.length / 3; for (const [x, y] of [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]]) { P.push(x - w / 2, y - h / 2, 0); U.push(x / w, y / h); N.push(0, 0, 1); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
+  }
+  const plane = (s, sel) => { const m = new T3.Mesh(s.cuts?.length ? holed(s.w, s.h, s.cuts) : new T3.PlaneGeometry(s.w, s.h), new T3.MeshLambertMaterial({ map: tex(s) })); m.userData.id = s.id; if (sel === s.id) { const e = new T3.LineSegments(new T3.EdgesGeometry(s.cuts?.length ? new T3.PlaneGeometry(s.w, s.h) : m.geometry), new T3.LineBasicMaterial({ color: '#a8492f' })); e.position.z = .4; m.add(e); } return m; };
   // Плоская грань любого контура
   function facet(s, id) {
+    if (s.cuts?.length) { const m = plane(s); m.userData.id = id; const g = new T3.Group(); m.position.set(s.w / 2, s.h / 2, s.quad.TL[2]); g.add(m); return g; }
     const f = s.quad, pts = (s.mask || [[0, 0], [s.w, 0], [s.w, s.h], [0, s.h]]).map(([x, y]) => [x, s.wall ? s.h - y : y]), pos = [], uv = [];
     for (const [x, y] of pts) { for (let i = 0; i < 3; i++) pos.push(f.TL[i] + (f.TR[i] - f.TL[i]) * x / s.w + (f.BR[i] - f.TR[i]) * y / s.h); uv.push(x / s.w, 1 - y / s.h); }
     const idx = T3.ShapeUtils.triangulateShape(pts.map(([x, y]) => new T3.Vector2(x, -y)), []).flatMap(([a, b, c]) => { const [A, B, C] = [pts[a], pts[b], pts[c]]; return (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) < 0 ? [a, b, c] : [a, c, b]; });
@@ -498,7 +550,12 @@ function view3d(T3, onPick, onMove) {
     else if (o.type === 'wash' || o.type === 'dry') { B(w, h, d, 0, 0, 0, col); C(Math.min(w, h) * .32, 1.6, Math.min(w, h) * .32, w / 2, h * .45, d + .4, '#5f6d73', 1); C(Math.min(w, h) * .25, 2.2, Math.min(w, h) * .25, w / 2, h * .45, d + .5, o.type === 'wash' ? '#a9c8d3' : '#39454a', 1); B(w * .9, h * .09, .6, w * .05, h * .86, d, '#c8d0d0'); }
     else if (o.type === 'glass') B(w, h, d, 0, 0, 0, lam(col, .38));
     else if (o.type === 'tray') { const D = x.faces.top ? Math.min(x.faces.top.fall.drop, Math.max(0, h - .5)) : 0; if (h - D > .3) B(w, h - D - .25, d, 0, 0, 0, col); if (!x.faces.top) B(w * .9, .4, d * .9, w * .05, h, d * .05, '#e6ebea'); if (!x.faces.top) { const q = drainOf(o); B(q.w, .8, q.h, q.x, h, q.y, '#7d888c'); } }
-    else { B(w, h, d, 0, 0, 0, col); if (o.type === 'box' && h > 60) B(24, 16, 1, w / 2 - 12, Math.min(h - 20, 98), d, '#f7f8f6'); }
+    else {
+      const cu = x.cuts; if (!cu) B(w, h, d, 0, 0, 0, col); else { // в коробе есть ниша: рисуем его пустотелым
+        const P = (g, px, py, pz, rx, ry) => { const q = new T3.Mesh(g, lam(col)); q.position.set(px, py, pz); q.rotation.set(rx, ry, 0); q.userData.id = id; G.add(q); };
+        P(holed(w, h, cu), w / 2, h / 2, d, 0, 0); P(new T3.PlaneGeometry(d, h), 0, h / 2, d / 2, 0, -Math.PI / 2); P(new T3.PlaneGeometry(d, h), w, h / 2, d / 2, 0, Math.PI / 2); P(new T3.PlaneGeometry(w, d), w / 2, h, d / 2, -Math.PI / 2, 0); P(new T3.PlaneGeometry(w, d), w / 2, 0, d / 2, Math.PI / 2, 0);
+      }
+      if (o.type === 'box' && h > 60 && !cu?.some(q => q.x < w / 2 + 12 && q.x + q.w > w / 2 - 12 && q.y < Math.min(h - 20, 98) + 16 && q.y + q.h > Math.min(h - 20, 98))) B(24, 16, 1, w / 2 - 12, Math.min(h - 20, 98), d, '#f7f8f6'); }
     return G;
   }
   function update(b, sel, k2, a2) {
@@ -506,7 +563,7 @@ function view3d(T3, onPick, onMove) {
     if (root) { scene.remove(root); root.traverse(m => { m.geometry?.dispose(); if (m.material) { m.material.map?.dispose(); m.material.dispose(); } }); }
     root = new T3.Group(); const { L, W, H } = b.D, by = Object.fromEntries(b.surfs.map(s => [s.id, s]));
     const f = plane(by.floor, sel); f.rotation.x = -Math.PI / 2; f.position.set(L / 2, 0, W / 2); root.add(f);
-    const wall = [[0, 0, 0], [L, 0, -Math.PI / 2], [L, W, Math.PI], [0, W, Math.PI / 2]].map(([x, z, a], i) => { const q = new T3.Group(); q.position.set(x, 0, z); q.rotation.y = a; q.userData.wall = true; const m = plane(by['w' + i], sel); m.userData.wall = true; m.children.forEach(e => e.userData.wall = true); m.position.set(m.geometry.parameters.width / 2, H / 2, 0); q.add(m); root.add(q); return q; }); walls = wall;
+    const wall = [[0, 0, 0], [L, 0, -Math.PI / 2], [L, W, Math.PI], [0, W, Math.PI / 2]].map(([x, z, a], i) => { const q = new T3.Group(); q.position.set(x, 0, z); q.rotation.y = a; q.userData.wall = true; const m = plane(by['w' + i], sel); m.userData.wall = true; m.children.forEach(e => e.userData.wall = true); m.position.set(by['w' + i].w / 2, H / 2, 0); q.add(m); root.add(q); return q; }); walls = wall;
     for (const q of b.ops) {
       const k = Math.min(4, 700 / Math.max(q.w, q.h)), cv = document.createElement('canvas'); cv.width = Math.max(4, Math.round(q.w * k)); cv.height = Math.max(4, Math.round(q.h * k)); paintOp(cv.getContext('2d'), q, 0, 0, k);
       const t = new T3.CanvasTexture(cv); t.colorSpace = T3.SRGBColorSpace; const m = new T3.Mesh(new T3.PlaneGeometry(q.w, q.h), new T3.MeshLambertMaterial({ map: t, side: 2 })); m.userData.id = q.id; m.userData.op = q; m.position.set(q.x + q.w / 2, q.y + q.h / 2, .3);
@@ -516,7 +573,7 @@ function view3d(T3, onPick, onMove) {
     for (const x of b.objs) {
       const o = x.o, q = furniture(x); q.position.set(x.b.u, x.b.y0, x.b.t); for (const s of x.gen || []) q.add(facet(s, 'o:' + o.id));
       for (const [n, s] of Object.entries(x.faces)) { const m = plane(s, sel); m.userData.id = 'o:' + o.id; const e = .15; if (n === 'front') m.position.set(o.w / 2, o.h / 2, o.d + e); if (n === 'top' && s.fall) { const D = Math.min(s.fall.drop, Math.max(0, o.h - .5)), ge = new T3.PlaneGeometry(o.w, o.d, 48, 48), a = ge.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, -D * s.fall.at(a.getX(i) + o.w / 2, o.d / 2 - a.getY(i))); ge.computeVertexNormals(); m.geometry.dispose(); m.geometry = ge; } if (n === 'top') { m.rotation.x = -Math.PI / 2; m.position.set(o.w / 2, o.h + e, o.d / 2); } if (n === 'left') { m.rotation.y = -Math.PI / 2; m.position.set(-e, o.h / 2, o.d / 2); } if (n === 'right') { m.rotation.y = Math.PI / 2; m.position.set(o.w + e, o.h / 2, o.d / 2); } q.add(m); }
-      if (act === o.id) { const e = new T3.LineSegments(new T3.EdgesGeometry(new T3.BoxGeometry(o.w + 1, o.h + 1, o.d + 1)), new T3.LineBasicMaterial({ color: '#a8492f' })); e.position.set(o.w / 2, o.h / 2, o.d / 2); e.userData.wall = true; q.add(e); }
+      if (act === o.id) { const e = new T3.LineSegments(new T3.EdgesGeometry(new T3.BoxGeometry(o.w + 1, o.h + 1, o.d + 1)), new T3.LineBasicMaterial({ color: '#a8492f' })); if (o.type === 'niche') { e.geometry.dispose(); e.geometry = new T3.EdgesGeometry(new T3.BoxGeometry(o.w, o.h, x.nd)); } e.position.set(o.w / 2, o.h / 2, o.type === 'niche' ? .3 - x.nd / 2 : o.d / 2); e.userData.wall = true; q.add(e); }
       groups[o.id] = q; wall[o.wall].add(q);
     }
     scene.add(root);
@@ -542,7 +599,7 @@ function view3d(T3, onPick, onMove) {
   const planeHit = (n, p) => { const d = rc.ray.direction.dot(n); if (Math.abs(d) < 1e-4) return null; const t = p.clone().sub(rc.ray.origin).dot(n) / d; return t > 0 ? rc.ray.origin.clone().addScaledVector(rc.ray.direction, t) : null; };
   const toWall = (v, i, D) => i === 0 ? [v.x, v.z] : i === 1 ? [v.z, D.L - v.x] : i === 2 ? [D.L - v.x, D.W - v.z] : [D.W - v.z, v.x];
   const snap = (v, mx) => { mx = Math.max(0, mx); v = clampN(v, 0, mx); return v < 4 ? 0 : v > mx - 4 ? r1(mx) : Math.round(v); };
-  const place = o => { if (o.mesh) { walls[o.wall].add(o.mesh); o.mesh.position.set(o.off + o.w / 2, o.elev + o.h / 2, .3); walls.forEach(w => w.userData.back = undefined); return render(); } const b = aabb(o, B0.D), q = groups[o.id]; if (!q) return; walls[o.wall].add(q); q.position.set(b.u, b.y0, b.t); walls.forEach(w => w.userData.back = undefined); render(); };
+  const place = o => { if (o.mesh) { walls[o.wall].add(o.mesh); o.mesh.position.set(o.off + o.w / 2, o.elev + o.h / 2, .3); walls.forEach(w => w.userData.back = undefined); return render(); } const b = aabb(o, B0.D), q = groups[o.id]; if (!q) return; if (o.type === 'niche') b.t = Math.max(0, ...B0.objs.filter(x => HOST(x.o) && x.o.wall === o.wall && x.b.u < b.u + o.w && x.b.u + x.o.w > b.u && x.b.y0 < b.y1 && x.b.y1 > b.y0).map(x => x.b.t + x.o.d)) + o.d + .5; /* пока тянем, показываем нишу перед стеной */ walls[o.wall].add(q); q.position.set(b.u, b.y0, b.t); walls.forEach(w => w.userData.back = undefined); render(); };
   const pts = new Map(); let st = null; // st: что делает текущий жест
   const two = () => { const [a, b] = [...pts.values()]; return { d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
   function undo() { if (st?.kind === 'obj' && st.mv) { Object.assign(st.o, st.was); place(st.o); } }
@@ -556,7 +613,7 @@ function view3d(T3, onPick, onMove) {
     if (e.button === 2 || !h || q.ghost || !'op'.includes(h.object.userData.id[0])) return;
     if (h.object.userData.op) { const p = h.object.userData.op, o = { id: p.id, mesh: h.object, op: p, wall: p.wall, off: p.x, elev: p.y, w: p.w, h: p.h }; Object.assign(st, { kind: 'obj', o, was: { wall: o.wall, off: o.off, elev: o.elev }, hang: true, dy: o.elev - h.point.y, du: o.off - toWall(h.point, o.wall, B0.D)[0] }); return; }
     const x = B0.objs.find(k => 'o:' + k.o.id === h.object.userData.id); if (!x) return; const b = x.b, o = x.o;
-    Object.assign(st, { kind: 'obj', o, was: { wall: o.wall, off: o.off, dist: o.dist, elev: o.elev }, hang: o.elev > 25, py: h.point.y, dx: (b.x0 + b.x1) / 2 - h.point.x, dz: (b.z0 + b.z1) / 2 - h.point.z, dy: b.y0 - h.point.y, du: b.u - toWall(h.point, o.wall, B0.D)[0] });
+    Object.assign(st, { kind: 'obj', o, was: { wall: o.wall, off: o.off, dist: o.dist, elev: o.elev }, hang: o.elev > 25 || o.type === 'niche' || o.type === 'shelf', py: h.point.y, dx: (b.x0 + b.x1) / 2 - h.point.x, dz: (b.z0 + b.z1) / 2 - h.point.z, dy: b.y0 - h.point.y, du: b.u - toWall(h.point, o.wall, B0.D)[0] });
   });
   el.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId); if (!p || !st) return; const mx = e.clientX - p.x, my = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
@@ -584,5 +641,5 @@ function view3d(T3, onPick, onMove) {
   el.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(clampN(e.deltaY, -60, 60) * .004)); }, { passive: false });
   return V = { el, update, size, render, onPick, onMove, reset, zoom, cam, get groups() { return groups; } };
 }
-g.Plan = { TYPES, SURF, newLay, dims, aabb, wallLen, lay, best, fitAll, fitSurf, drainOf, fallOf, opName, GEN, SHAPES, polyOf, isProf, profSide, genFaces, rectsOf, seams, floorSeams, align, build, count, pack, paint, draw2d, view3d, fmt, r1, setOnImg: f => onImg = f };
+g.Plan = { shelvesOf, TYPES, SURF, newLay, dims, aabb, wallLen, lay, best, fitAll, fitSurf, drainOf, fallOf, opName, GEN, SHAPES, polyOf, isProf, profSide, genFaces, rectsOf, seams, floorSeams, align, build, count, pack, paint, draw2d, view3d, fmt, r1, setOnImg: f => onImg = f };
 })(typeof window === 'undefined' ? globalThis : window);
