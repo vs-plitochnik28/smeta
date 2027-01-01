@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Смета плиточника</title>
-<meta name="claude:search" content="Калькулятор смет на плиточные работы. Мастер вводит размеры помещения, выбирает работы, а приложение считает площади, надбавки, итог и предоплату и готовит смету для клиента. Есть 3D-раскладка плитки с подрезками и подсчётом количества. Интерфейс для телефона в духе банковского приложения: белые карточки, зелёная сводка, коричневые кнопки, рисовый фон. Tile work estimate calculator, price list, client quote.">
+<meta name="claude:search" content="Калькулятор смет на плиточные работы. Мастер вводит размеры помещения, выбирает работы, а приложение считает площади, надбавки, итог и аванс и готовит смету для клиента. Есть 3D-раскладка плитки с подрезками и подсчётом количества. Интерфейс для телефона в духе банковского приложения: белые карточки, зелёная сводка, коричневые кнопки, рисовый фон. Tile work estimate calculator, price list, client quote.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2E6C9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -192,7 +192,6 @@ dialog .bt{position:sticky;bottom:0;background:var(--card);padding:10px 18px cal
 .doc .fin{margin-top:24px;display:grid;gap:8px;text-align:left}
 .doc .fin div{display:flex;justify-content:space-between;gap:12px;font-weight:700}
 .doc .fin .bg{font-family:Tenor,Manrope,sans-serif;font-size:25px;font-weight:400}
-.doc .ms{margin:16px auto 0;max-width:330px;display:grid;gap:5px}.doc .ms .tn{font-size:19px}.doc .ms i{height:1px;width:44%;background:#120e08;margin:3px auto}.doc .ms b{font-family:Tenor,Manrope,sans-serif;font-weight:400;font-size:18px;overflow-wrap:anywhere}
 #prn{display:none}
 
 @media (min-width:700px){.g4{grid-template-columns:repeat(4,minmax(0,1fr))}dialog{margin:auto;border-radius:14px}.doc{padding:36px 34px}.doc table{font-size:15px}
@@ -441,7 +440,7 @@ function viewHome() {
     (n ? `<div class="st" style="margin-top:${memOnly || DEMO ? 14 : 0}px">${top}<div class="find st"><input class="in" id="q" type="search" placeholder="Поиск: имя, адрес, телефон" aria-label="Поиск" value="${esc(q)}" style="margin:0;background-color:var(--card);border-color:var(--card)"><select class="in" id="sort" style="margin:0;background-color:var(--card);border-color:var(--card)" aria-label="Сортировка">${[['upd', 'Сначала недавно изменённые'], ['new', 'Сначала новые'], ['old', 'Сначала старые'], ['sum', 'Сначала дорогие']].map(([v, t]) => `<option value="${v}"${sort === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
     <div class="chips">${['', ...new Set([...db.settings.stages, ...db.projects.map(p => p.stage)])].map(s => `<button class="chip" data-a="fstage" data-v="${esc(s)}" aria-pressed="${fStage === s}">${esc(s || 'Все')}<b>${s ? cnt(s) : n}</b></button>`).join('')}</div></div>
     <div class="objs" id="objs"></div>${old ? `<p class="note" style="margin-top:16px">Копии данных нет больше двух недель. <button class="lk" data-a="tab" data-v="settings">Сделать копию</button></p>` : ''}`
-      : `<div class="card empty" style="margin-top:${memOnly || DEMO ? 14 : 0}px">${logo('tiles')}<h1>Первая смета <span>за пару минут</span></h1><p class="mute">Введите размеры, выберите работы, и приложение посчитает итог и предоплату.</p><button class="btn go w" data-a="new">${ic('plus')}Новая смета</button><button class="btn w" data-a="sample">Посмотреть на примере</button></div>`);
+      : `<div class="card empty" style="margin-top:${memOnly || DEMO ? 14 : 0}px">${logo('tiles')}<h1>Первая смета <span>за пару минут</span></h1><p class="mute">Введите размеры, выберите работы, и приложение посчитает итог и аванс.</p><button class="btn go w" data-a="new">${ic('plus')}Новая смета</button><button class="btn w" data-a="sample">Посмотреть на примере</button></div>`);
   if (n) listObjs();
 }
 function listObjs() {
@@ -504,9 +503,9 @@ const vItem = it => {
   <div class="res"><span class="sm mute" data-l="exp-${esc(it.id)}"></span><b class="big num" data-l="it-${esc(it.id)}"></b></div></div>`;
 };
 const problems = () => cur.items.filter(i => !i.quantity || i.basePrice == null);
-const vSum = () => { const bad = problems(); return `<section class="dark total"><div class="gauge"><svg viewBox="0 0 330 262" aria-hidden="true" id="ticks"></svg><div><span class="sm">Итого</span><b class="big num" data-l="total"></b><span class="pill" style="margin-top:8px"><span>Предоплата <span data-l="pct"></span>%</span></span></div></div><div class="two"><div><span class="sm">Предоплата</span><b class="big num" data-l="deposit"></b></div><div><span class="sm">Остаток</span><b class="big num" data-l="rest"></b></div></div></section>
+const vSum = () => { const bad = problems(); return `<section class="dark total"><div class="gauge"><svg viewBox="0 0 330 262" aria-hidden="true" id="ticks"></svg><div><span class="sm">Итого</span><b class="big num" data-l="total"></b><span class="pill" style="margin-top:8px"><span>Аванс <span data-l="pct"></span>%</span></span></div></div><div class="two"><div><span class="sm">Аванс</span><b class="big num" data-l="deposit"></b></div><div><span class="sm">Остаток</span><b class="big num" data-l="rest"></b></div></div></section>
   ${bad.length ? `<p class="note">Не заполнено количество или цена: ${bad.map(i => esc(i.name)).join(', ')}. Работы без количества в смету клиента не попадут.</p>` : ''}
-  <section class="card">${nfld('depositPercent', 'Предоплата, %', cur.depositPercent)}</section><button class="btn go w" data-a="doc">${ic('doc')}Смета для клиента</button>
+  <section class="card">${nfld('depositPercent', 'Аванс, %', cur.depositPercent)}</section><button class="btn go w" data-a="doc">${ic('doc')}Смета для клиента</button>
   ${cur.rooms.map(m => { const all = cur.items.filter(i => i.roomId === m.id), sum = all.reduce((s, i) => s + i.total, 0); return `<section class="card">${cur.rooms.length > 1 ? `<div class="row sp" style="margin-bottom:8px"><h2>${esc(m.name)}</h2><b class="num">${rub(sum)}</b></div>` : '<h2 style="margin-bottom:10px">Площадь</h2>'}<div class="lr"><span>Пол</span><b class="num">${nf(m.floorArea)} м²</b></div><div class="lr"><span>Стены</span><b class="num">${nf(m.wallArea)} м²</b></div></section>
   ${cats().map(c => { const its = all.filter(i => i.category === c.id), t = its.reduce((s, i) => s + i.total, 0); return its.length ? `<section class="card"><div class="row sp" style="margin-bottom:8px"><h2>${esc(c.name)}</h2><b class="num">${rub(t)}</b></div><div class="pb"><i style="width:${cur.total ? t / cur.total * 100 : 0}%"></i></div>${its.map(i => `<div class="lr"><span>${esc(i.name)}<br><span class="sm mute" data-l="exp-${esc(i.id)}"></span></span><b class="num">${rub(i.total)}</b></div>`).join('')}</section>` : ''; }).join('') || '<p class="mute">Работы ещё не добавлены.</p>'}`; }).join('')}`; };
 
@@ -786,8 +785,8 @@ function viewSettings() {
   $('#view').innerHTML = `<div class="prs" style="margin-top:0"><section class="card st"><h2>Резервная копия</h2><p class="mute">Сметы хранятся только на этом устройстве. Раз в пару недель сохраняйте копию: по ней данные восстановятся и на другом телефоне.</p>
   <p class="sm"><b>Последняя копия: ${s.lastBackup ? tRu(s.lastBackup) : 'ещё не было'}</b></p>
   <button class="btn go" data-a="exp">Экспортировать мои сметы</button><button class="btn" data-a="imp">Импортировать сметы</button><div class="g2"><button class="btn ln" data-a="expp">Экспорт расценок</button><button class="btn ln" data-a="imp">Импорт расценок</button></div><p class="mute sm">Файлы договоров в копию не входят.</p></section>
-  <div class="st"><section class="card st"><h2>В смете для клиента</h2>${inp('master', 'Мастер', 'placeholder="Имя, как увидит клиент"')}${inp('phone', 'Телефон', 'type="tel"')}</section>
-  <section class="card st"><h2>Для новых смет</h2>${inp('depositPercent', 'Предоплата, %', 'inputmode="decimal"')}<div class="g2"><label class="f">Мелкий формат, %<input class="in" id="s-small" data-s="small" inputmode="decimal" value="${val(s.modPercent.small)}"></label><label class="f">Сложная геометрия, %<input class="in" id="s-geo" data-s="geo" inputmode="decimal" value="${val(s.modPercent.geo)}"></label></div></section></div></div>`;
+  <div class="st"><section class="card st"><h2>Имя на главном экране</h2>${inp('master', 'Имя', 'placeholder="Мои объекты"')}</section>
+  <section class="card st"><h2>Для новых смет</h2>${inp('depositPercent', 'Аванс, %', 'inputmode="decimal"')}<div class="g2"><label class="f">Мелкий формат, %<input class="in" id="s-small" data-s="small" inputmode="decimal" value="${val(s.modPercent.small)}"></label><label class="f">Сложная геометрия, %<input class="in" id="s-geo" data-s="geo" inputmode="decimal" value="${val(s.modPercent.geo)}"></label></div></section></div></div>`;
 }
 
 /* ───────── Смета для клиента ───────── */
@@ -799,11 +798,10 @@ const docReady = () => Promise.race([Promise.all([...Object.values(DA).map(i => 
 function viewDoc() {
   $('#head').innerHTML = `<div class="row" ><button class="ib" data-a="undoc" aria-label="Назад к смете">${ic('back')}</button><span class="ttl">Смета для клиента</span></div>`;
   $('#bar').innerHTML = `<div class="wrap${DEMO ? '' : ' two'}">${DEMO ? '<span class="sm mute">Печать и PDF работают в установленном приложении</span>' : `<button class="btn ln" style="flex:1" data-a="print">Печать</button><button class="btn go" style="flex:1.4" data-a="pdf">${ic('send')}Отправить PDF</button>`}</div>`;
-  const rooms = docRooms(), { master, phone } = db.settings;
-  $('#view').innerHTML = `<div class="narrow">${DEMO || master && phone ? '' : `<section class="card st" style="margin-bottom:14px"><h2>Имя и телефон мастера</h2><p class="mute sm">Появятся внизу каждой сметы, как на визитке. Вписать нужно один раз.</p><label class="f">Имя и фамилия<input class="in" id="s-master" data-s="master" autocomplete="off" value="${esc(master)}"></label><label class="f">Телефон<input class="in" id="s-phone" data-s="phone" type="tel" autocomplete="off" value="${esc(phone)}"></label><button class="btn go" data-a="docms">Добавить в смету</button></section>`}<article class="doc"><div class="cap"><img class="lg" src="doc-logo.png" alt="Логотип VS" width="394" height="420"><div class="plate"><h1>Смета на работы</h1></div></div><div class="inf">${docInfo().map(([k, v]) => `<p><span>${k}:</span> <b>${esc(v)}</b></p>`).join('')}</div>
+  const rooms = docRooms();
+  $('#view').innerHTML = `<div class="narrow"><article class="doc"><div class="cap"><img class="lg" src="doc-logo.png" alt="Логотип VS" width="394" height="420"><div class="plate"><h1>Смета на работы</h1></div></div><div class="inf">${docInfo().map(([k, v]) => `<p><span>${k}:</span> <b>${esc(v)}</b></p>`).join('')}</div>
   <table><thead><tr><th>Работа</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr></thead><tbody>${rooms.map(m => (m.name ? `<tr class="rm"><td colspan="2">${esc(m.name)}</td><td colspan="2" class="num">${rub(m.total)}</td></tr>` : '') + m.groups.map(x => `<tr class="gr"><td colspan="4">${esc(x.name)}</td></tr>` + x.items.map(i => `<tr><td>${esc(i.name)}</td><td class="num">${nf(i.quantity, 3)}&nbsp;${esc(i.unit)}</td><td class="num">${rub(i.finalUnitPrice)}</td><td class="num">${rub(i.total)}</td></tr>`).join('')).join('')).join('')}</tbody></table>
-  <div class="fin plate"><div class="bg"><span>Итого</span><span class="num">${rub(cur.total)}</span></div><div><span>Предоплата ${nf(cur.depositPercent)}%</span><span class="num">${rub(cur.deposit)}</span></div><div><span>Остаток</span><span class="num">${rub(cur.rest)}</span></div></div>
-  ${master || phone ? `<div class="ms plate"><span class="tn">Мастер плиточник</span><i></i>${[master, phone].filter(Boolean).map(x => `<b>${esc(x)}</b>`).join('')}</div>` : ''}</article></div>`;
+  <div class="fin plate"><div class="bg"><span>Итого</span><span class="num">${rub(cur.total)}</span></div><div><span>Аванс ${nf(cur.depositPercent)}%</span><span class="num">${rub(cur.deposit)}</span></div><div><span>Остаток</span><span class="num">${rub(cur.rest)}</span></div></div></article></div>`;
   docReady();
 }
 // PDF собирается прямо в телефоне: страницы A4 рисуются на canvas и упаковываются в файл
@@ -840,11 +838,10 @@ function pdfPages() {
     y += 6;
    }
   }
-  const { master, phone } = db.settings, ms = [master, phone].filter(Boolean), TW = ms.length ? 296 : Q - L;
+  const TW = Q - L;
   if (y + 104 > H - 34) page();
   plate(L, y, TW, 104); t('Итого', L + 22, y + 40, { s: 23, col: BK, tn: 1 }); t(rub(cur.total), L + TW - 22, y + 40, { s: 23, al: 'right', col: BK, tn: 1 });
-  for (const [n, k, v] of [[64, `Предоплата ${nf(cur.depositPercent)}%`, cur.deposit], [83, 'Остаток', cur.rest]]) { t(k, L + 22, y + n, { w: 700, s: 11.5, col: BK }); t(rub(v), L + TW - 22, y + n, { w: 700, s: 11.5, al: 'right', col: BK }); }
-  if (ms.length) { const w = Q - L - TW - 11, x = Q - w / 2; plate(Q - w, y, w, 104); t('МАСТЕР ПЛИТОЧНИК', x, y + 34, { s: 13.5, al: 'center', col: BK, tn: 1 }); c.fillStyle = BK; c.fillRect(x - 42, y + 44, 84, .8); ms.forEach((v, n) => { let z = 14; font(0, z, 1); while (z > 6 && c.measureText(v).width > w - 26) font(0, --z, 1); t(v, x, y + (ms.length > 1 ? 64 : 73) + n * 20, { s: z, al: 'center', col: BK, tn: 1 }); }); }
+  for (const [n, k, v] of [[64, `Аванс ${nf(cur.depositPercent)}%`, cur.deposit], [83, 'Остаток', cur.rest]]) { t(k, L + 22, y + n, { w: 700, s: 11.5, col: BK }); t(rub(v), L + TW - 22, y + n, { w: 700, s: 11.5, al: 'right', col: BK }); }
   return pages;
 }
 // Печатаем те же страницы, что и в PDF
@@ -969,7 +966,6 @@ const A = {
   src(v, w) { const i = item(v); i.src = i.src === w ? null : w; touch(); },
   async reprice() { if (await ask('Обновить цены?', 'Цены в этой смете заменятся на текущие из «Моих расценок». Цены, которые вы вписали вручную, останутся.', [['y', 'Обновить', 'go'], ['', 'Отмена', 'ln']]) !== 'y') return; reprice(cur); touch(); render(); toast('Цены обновлены'); },
   doc() { $('#prn').replaceChildren(); document.body.classList.remove('prn-on'); if (!docRooms().length) return toast('Добавьте хотя бы одну работу с количеством'); doc = true; render(); scrollTo(0, 0); },
-  docms() { render(); },
   undoc() { doc = false; step = 'sum'; render(); scrollTo(0, 0); },
   print() { const t = document.title; document.title = fname('Смета ' + cur.clientName); printDoc(); window.print(); setTimeout(() => document.title = t, 1000); },
   async pdf() { await docReady(); await give(makePdf(), fname('Смета ' + cur.clientName) + '.pdf'); },
