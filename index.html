@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Смета плиточника</title>
+<meta name="claude:search" content="Калькулятор смет на плиточные работы. Мастер вводит размеры помещения, выбирает работы, а приложение считает площади, надбавки, итог и предоплату и готовит смету для клиента. Есть 3D-раскладка плитки с подрезками и подсчётом количества. Интерфейс для телефона в духе банковского приложения: белые карточки, зелёная сводка, коричневые кнопки, рисовый фон. Tile work estimate calculator, price list, client quote.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2E6C9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Смета">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-ext.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Manrope;src:url(fonts/manrope-cyrillic.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+:root{--bg:#F2E6C9;--card:#fffaf0;--ink:#2f221c;--mute:#6a5648;--line:#e4d5b4;--fill:#f8efdc;--deep:#435a48;--green:#4a674f;--lime:#A7B88A;--leaf:#dfe5cb;--orange:#765548;--burn:#765548;--peach:#ecd6b8;--red:#9c3325;
+--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--g:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--dots:radial-gradient(#ffffff24 1.1px,transparent 1.6px) 0 0/13px 13px;--sh:0 1px 2px #2f221c0a,0 10px 24px -14px #2f221c2e}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding:150px 0 170px}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:500 16px/1.45 Manrope,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,8.6vw,44px);line-height:1.08;font-weight:600;letter-spacing:-.045em}h1 span{display:block;color:#8a6a5a}h2{font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.025em}h3{font-size:16px;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font-weight:500;letter-spacing:-.05em}.big i{font-style:normal;opacity:.45;font-size:.8em}
+.mute{color:var(--mute)}.sm{font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* кнопки и поля */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:10px 20px;border-radius:8px;font-weight:700;letter-spacing:-.01em;background:var(--leaf);color:var(--deep);text-align:center;transition:transform .12s}
+.btn:active,.ib:active,.q button:active i{transform:scale(.95)}
+.btn.go{background:var(--orange);color:#fff6e2}.btn.dk{background:var(--deep);color:#fff}.btn.no{background:#f3dacd;color:var(--red)}.btn.ln{background:var(--card);box-shadow:inset 0 0 0 1.5px #d3bf96}
+.g2>.btn{padding-inline:10px}.btn.w{width:100%}.ib{width:46px;height:46px;display:grid;place-items:center;border-radius:8px;color:var(--mute);flex:none;padding:0;transition:transform .12s}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+input[type=checkbox]{flex:none}
+.in{display:block;width:100%;min-height:54px;padding:10px 16px;margin-top:6px;border:1.5px solid #dccaa4;border-radius:8px;background:var(--fill);color:var(--ink);font-size:17px;font-weight:600;appearance:none;-webkit-appearance:none}
+textarea.in{min-height:88px;resize:vertical;font-weight:500}
+select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236a5648' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:20px;padding-right:38px}
+.in:focus{border-color:var(--green);outline:3px solid var(--lime);background-color:#fff}
+.in.bad{border-color:var(--orange);background-color:var(--peach)}
+.in::placeholder{color:#7b6657;font-weight:500}
+.g2,.g3,.g4{display:grid;gap:12px;align-items:end;grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.st{display:grid;gap:14px}
+.card{background:var(--card);border-radius:12px;padding:20px 18px;box-shadow:var(--sh)}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;background:#eadcbc;border-radius:8px}
+.seg button{min-height:44px;padding:6px 8px;border-radius:5px;font-weight:600;font-size:15px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+.chip{min-height:44px;padding:8px 16px;border-radius:8px;font-size:15px;font-weight:600;background:var(--card);color:var(--mute);white-space:nowrap}
+.chip b{margin-left:4px;color:var(--ink)}.chip[aria-pressed=true]{background:var(--deep);color:#fff}.chip[aria-pressed=true] b{color:var(--lime)}
+.chip.o{background:var(--fill);box-shadow:inset 0 0 0 1.5px #dccaa4}.chip.o[aria-pressed=true]{background:var(--orange);color:#fff6e2;box-shadow:none}
+
+/* каркас */
+header.top{padding:calc(var(--st) + 16px) var(--g) 0;position:relative}
+.wrap{max-width:1080px;margin:0 auto}
+main{padding:16px var(--g) calc(var(--sb) + 124px)}
+.hi{gap:12px;min-height:50px}.hi .rb{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.ava{width:56px;height:56px;border-radius:8px;flex:none}
+nav{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 16px);display:flex;gap:8px;align-items:center}
+nav div{display:flex;gap:2px;padding:6px;border-radius:8px;background:var(--deep);box-shadow:0 14px 30px -10px #2f3f3499}
+nav div button{display:flex;align-items:center;gap:8px;min-height:52px;min-width:56px;justify-content:center;padding:0 16px;border-radius:8px;color:#f2e6c9;font-weight:700;font-size:15px}
+nav div span{display:none}nav [aria-current]{background:var(--lime);color:var(--ink)}nav [aria-current] span{display:inline}
+nav>button{width:64px;height:64px;border-radius:8px;display:grid;place-items:center;background:var(--orange);color:#fff6e2;box-shadow:0 14px 28px -10px #765548a0;padding:0}nav>button svg.i{width:26px;height:26px}
+.edit nav{display:none}
+.note{background:var(--peach);border-radius:8px;padding:14px 18px;font-size:15px}
+.err{background:#f3dacd;color:#7a2418}
+
+/* главная */
+.dark{background:var(--dots),linear-gradient(150deg,#648368,var(--deep) 75%);color:#fff;border-radius:12px;padding:22px 20px;box-shadow:0 18px 34px -20px #435a48}
+.dark .sm{color:#f2e6c9}
+.dark>.big{display:block;font-size:clamp(42px,12.5vw,60px);line-height:1.12;margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;padding:6px 12px;border-radius:8px;background:var(--lime);color:var(--ink);white-space:nowrap;flex:none}
+.dts{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}.dts i{width:11px;height:11px;border-radius:2px;background:#ffffff40}.dts .s0{background:#F2E6C9}.dts .s1{background:var(--lime)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:14px;color:#f5ecd6}
+.q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.q button{display:grid;justify-items:center;gap:8px;padding:12px 2px;font-size:14px;font-weight:600;border-radius:8px;background:#fffaf0;box-shadow:var(--sh)}
+.q i{width:50px;height:50px;border-radius:8px;display:grid;place-items:center;background:var(--bg);transition:transform .12s}
+.q button:first-child i{background:var(--orange);color:#fff6e2}.q button:nth-child(2) i{background:var(--lime)}
+.objs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));margin-top:14px}
+.obj{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.obj .bd{display:block;width:100%;text-align:left;padding:18px 18px 10px;flex:1}
+.ini{width:46px;height:46px;border-radius:8px;display:grid;place-items:center;background:var(--leaf);color:var(--deep);font-weight:700;flex:none}
+.obj .nm{flex:1}.obj .nm b{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.obj .sum{font-size:34px;line-height:1.15;margin-top:14px;display:block}
+.obj .ft{display:grid;grid-template-columns:1fr 1fr 44px 44px 44px;gap:4px;padding:4px 10px 12px;align-items:center}
+.obj .ft .btn{padding:6px 4px;min-height:44px;font-size:14px;background:var(--fill)}.obj .ft .btn:first-child{background:var(--deep);color:#fff}
+.obj .ft .ib{width:44px;height:44px}
+.stg{font-size:13px;font-weight:700;padding:5px 11px;border-radius:8px;background:var(--peach);color:var(--burn);white-space:nowrap;align-self:flex-start}
+.stg.s1{background:var(--lime);color:var(--ink)}.stg.s2{background:#eadcbc;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--g));padding:2px var(--g)}.chips>*{flex:none}
+.it .chips{margin-inline:0;padding-inline:0}
+.empty{text-align:center;display:grid;gap:14px;justify-items:center;padding:36px 20px}
+.tiles{width:150px;height:150px;border-radius:12px}
+
+/* редактор */
+.edit header.top{position:sticky;top:0;z-index:15;padding-top:calc(var(--st) + 10px);padding-bottom:10px;background:var(--bg)}
+.edit header .ib{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.ttl{flex:1;font-weight:700;font-size:17px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;padding-right:56px}
+.steps{display:flex;overflow-x:auto;scrollbar-width:none;gap:1px;margin-top:10px;padding:5px;border-radius:8px;background:#e5d4ac}
+.steps button{flex:1 0 auto;min-height:44px;color:#57443a;font-weight:600;font-size:14px;letter-spacing:-.02em;border-radius:5px;padding:4px 8px}
+.steps button[aria-current]{color:#fff;background:var(--deep)}
+.bar{position:fixed;z-index:20;left:0;right:0;bottom:calc(var(--sb) + 14px);padding:0 var(--g);pointer-events:none}
+.bar .wrap{pointer-events:auto;max-width:560px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--deep);color:#fff;border-radius:12px;padding:7px 7px 7px 18px;box-shadow:0 16px 32px -12px #2f3f34a6}
+.bar .sm{color:#f2e6c9}.bar b{display:block;font-size:24px;line-height:1.1}
+.bar .btn.go{background:#F2E6C9;color:var(--ink)}.bar .btn{min-width:140px;min-height:56px}.bar .wrap.two{padding-left:7px}.bar .two .btn{min-width:0;padding-inline:14px;white-space:nowrap}
+.narrow{max-width:760px;margin-inline:auto}
+.area{background:var(--lime);border-radius:8px;padding:14px 18px 18px;color:var(--ink)}
+.area.o{background:var(--orange);color:#fff6e2}.area .mute,.area .lk,.area label.f{color:inherit}
+.area b{font-size:44px;line-height:1.1}.area .lk{background:#fffaf0;color:var(--ink)!important;padding:0 16px;border-radius:8px}
+.sec{padding:0;overflow:hidden}
+.sec>.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;min-height:64px}
+.it{margin:0 8px 8px;padding:8px 12px 14px;background:var(--fill);border-radius:8px}
+.it .in{background-color:#fff}.it .nm{flex:1;font-weight:700;line-height:1.3;letter-spacing:-.01em}
+.it .calc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
+.it .calc>span{padding-bottom:15px;color:var(--mute);font-weight:600}
+.it .res{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px}
+.it .res b{font-size:24px}
+.lk{color:var(--green);font-weight:700;font-size:14px;min-height:44px;padding:6px 0;text-align:left}
+.it .lk{margin-bottom:-10px}
+.add{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:6px 18px 12px;font-weight:700;color:var(--ink)}
+.add svg.i{width:38px;height:38px;padding:9px;border-radius:8px;background:var(--orange);color:#fff6e2}
+.total{text-align:center;padding-bottom:20px}
+.gauge{position:relative;max-width:330px;margin:0 auto}.gauge svg{display:block;width:100%}
+.gauge>div{position:absolute;inset:36% 0 auto}.gauge b{display:block;font-size:clamp(32px,10vw,42px);line-height:1.15}
+.total .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.total .two div{background:#ffffff14;border-radius:8px;padding:12px 14px}.total .two b{display:block;font-size:24px}.total .two div:first-child{background:var(--orange);color:#fff6e2}.total .two div:first-child .sm{color:inherit}
+.lr{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.lr:first-of-type{border-top:0}
+.pb{height:8px;border-radius:2px;background:#eadcbc;margin-bottom:8px;overflow:hidden}.pb i{display:block;height:100%;border-radius:2px;background:var(--orange)}
+
+/* раскладка */
+.pvb{touch-action:pan-x pan-y}.zm{position:absolute;right:10px;bottom:10px;display:grid;gap:6px;z-index:2}.zm .ib{background:#ffffffeb!important;box-shadow:var(--sh);font-size:24px;font-weight:500;line-height:1}
+.zm.fl{position:static;grid-auto-flow:column;justify-content:center;padding-top:8px}.zm.fl .ib{width:64px;border-radius:8px;box-shadow:none;background:var(--fill)!important}.pvw{position:relative}.full .pvw{display:grid;align-items:center}.full .pvw .pv{height:100%}.full .pvw .pv.flat{height:auto}
+.pv{position:relative;height:min(100vw,56vh);height:min(100vw,56svh);min-height:300px;border-radius:8px;overflow:hidden;background:#ebe1c8}
+.pv.flat{height:auto;min-height:0}.pv.flat canvas{display:block;width:100%}
+.pvb{padding:10px;display:grid;gap:10px}.pvb .row .ib{background:var(--fill);color:var(--ink)}
+.pvb.full{position:fixed;inset:0;z-index:40;border-radius:0;padding:calc(var(--st) + 10px) 10px calc(var(--sb) + 10px);grid-template-rows:auto 1fr auto;overflow:auto}.pvb.full .pv{height:auto;min-height:0}
+.pvb .chips{margin-inline:0;padding-inline:0}.pvb .hint{text-align:center;font-size:14px;color:var(--mute)}
+.chip.w{box-shadow:inset 0 0 0 2px var(--orange)}.pvb .chip:not([aria-pressed=true]){background:var(--fill)}
+.li{display:flex;width:100%;align-items:center;gap:12px;text-align:left;min-height:62px;padding:8px 14px;border-radius:8px;background:var(--fill)}
+.li span{flex:1;font-weight:700;line-height:1.3}.li small{display:block;color:var(--mute);font-size:14px;font-weight:500}
+.sw{width:44px;height:44px;border-radius:6px;flex:none;background-size:cover;box-shadow:inset 0 0 0 1px #0002}
+.stp{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:4px;align-items:center;margin-top:6px}.stp .in{margin:0;text-align:center;padding-inline:4px}.stp .ib{background:var(--fill);color:var(--ink);font-size:22px}
+.edg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:13px;color:var(--mute)}.edg b{display:block;font-size:18px;color:var(--ink);font-weight:600}.edg div{background:var(--fill);border-radius:6px;padding:8px 2px}.edg .x{background:var(--orange);color:#fff6e2}.edg .x b{color:inherit}
+.cnt{display:grid;gap:10px;padding:14px 0;border-top:1px solid #ffffff26}.cnt:first-of-type{border-top:0}.cnt .big{font-size:40px;line-height:1.1}.cnt p{color:#f5ecd6;font-size:15px}
+input[type=color].in{padding:6px;height:54px}
+
+/* расценки */
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:6px 6px;align-items:center;margin:0 8px 8px;padding:12px 6px 12px 12px;background:var(--fill);border-radius:8px}
+.pr .nm{font-weight:700;line-height:1.3;letter-spacing:-.01em}
+.pr .v{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px}.pr .in{margin-top:0;background-color:#fff}.pr .in.bad{background-color:var(--peach)}
+.prs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:start}
+
+/* окна */
+dialog{border:0;padding:0;color:inherit;background:var(--card);width:100%;max-width:560px;border-radius:14px 14px 0 0;margin:auto auto 0;max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#2f221ca6}
+dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.4}}
+dialog .hd{position:sticky;top:0;background:var(--card);z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 14px 10px 20px}dialog .hd .ib{background:var(--fill)}
+dialog .bd{padding:6px 18px calc(var(--sb) + 20px);display:grid;gap:14px}
+dialog .bt{position:sticky;bottom:0;background:var(--card);padding:10px 18px calc(var(--sb) + 14px)}
+.pick{display:flex;width:calc(100% - 20px);margin:0 10px 6px;align-items:center;gap:12px;text-align:left;min-height:66px;padding:8px 12px 8px 16px;border-radius:8px;background:var(--fill)}
+.pick span{flex:1;font-weight:700;line-height:1.3;letter-spacing:-.01em}.pick small{display:block;color:var(--mute);font-size:14px;font-weight:600}
+.pick i{width:42px;height:42px;border-radius:8px;display:grid;place-items:center;background:var(--card);flex:none}
+.pick[aria-pressed=true]{background:var(--deep);color:#fff}.pick[aria-pressed=true] small{color:#f2e6c9}.pick[aria-pressed=true] i{background:var(--lime);color:var(--ink)}
+#toast{position:fixed;z-index:60;left:50%;bottom:calc(var(--sb) + 100px);transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:8px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:.2s;width:max-content;max-width:min(92vw,460px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* смета для клиента */
+.doc{background:#fff;color:var(--ink);border-radius:12px;padding:22px 16px;overflow:hidden;box-shadow:var(--sh)}
+.doc .cap{border-bottom:5px solid var(--orange);padding-bottom:14px;margin-bottom:14px}
+.lg{width:72px;height:72px;border-radius:8px;flex:none}.doc .lg{-webkit-print-color-adjust:exact;print-color-adjust:exact}.doc h1{font-size:29px;color:var(--deep)}
+.doc table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:16px}
+.doc th{font-size:13px;color:var(--mute);text-align:right;padding:6px 3px;font-weight:700;border-bottom:1.5px solid var(--deep)}
+.doc td{text-align:right;padding:8px 3px;border-bottom:1px solid var(--line);vertical-align:top}
+.doc th:first-child,.doc td:first-child{text-align:left;padding-left:0;white-space:normal}.doc th:last-child,.doc td:last-child{padding-right:0;font-weight:700}
+.doc .gr td{font-weight:800;color:var(--green);border:0;padding-top:16px;padding-bottom:4px;font-size:14px}
+.doc .rm td{font-size:17px;font-weight:800;color:var(--ink);border:0;padding-top:24px;padding-bottom:0}
+.doc .fin{margin-top:20px;background:var(--leaf);border-radius:8px;padding:18px;display:grid;gap:8px}
+.doc .fin div{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.doc .fin .bg{font-size:23px;font-weight:800;letter-spacing:-.03em;color:var(--deep)}
+
+@media (min-width:700px){.g4{grid-template-columns:repeat(4,minmax(0,1fr))}dialog{margin:auto;border-radius:14px}.doc{padding:40px}.doc table{font-size:15px}
+.it .calc{max-width:420px}nav div span{display:inline}.gauge{max-width:380px}}
+@media (min-width:900px){.top2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.top2 .q{grid-template-columns:1fr 1fr}.top2 .q button{align-content:center}.find{display:grid;grid-template-columns:1fr 330px;gap:12px}}
+@media print{@page{size:A4;margin:14mm}body{background:var(--card)}header,nav,.bar,#toast,dialog{display:none!important}main{padding:0}.doc{padding:0;border-radius:0;overflow:visible;box-shadow:none}.doc table{font-size:11pt}.doc th{font-size:10pt}
+.doc tr,.doc .fin{break-inside:avoid}.doc .gr,.doc .rm{break-after:avoid}.doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.narrow{max-width:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" id="head"></div>
+<nav aria-label="Разделы"><div>
+<button data-a="tab" data-v="home" aria-label="Объекты"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Объекты</span></button>
+<button data-a="tab" data-v="prices" aria-label="Расценки"><svg class="i" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/></svg><span>Расценки</span></button>
+<button data-a="tab" data-v="settings" aria-label="Настройки"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Настройки</span></button></div>
+<button data-a="new" aria-label="Новая смета"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+</nav></header>
+<main><div class="wrap" id="view"></div></main>
+<div class="bar" id="bar" hidden></div>
+<dialog id="sheet"></dialog><dialog id="ask"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="file" hidden>
+<script src="plan.js"></script>
+<script>
+'use strict';
+try {(() => {
+
+/* ───────── Справочники ───────── */
+const UNITS = ['м²', 'п.м.', 'шт', 'компл.', 'час'];
+const DEFCATS = [
+  { id: 'floor_prep', name: 'Пол. Подготовка', src: 'floor' },
+  { id: 'floor_fin', name: 'Пол. Финиш, керамогранит', src: 'floor' },
+  { id: 'wall_prep', name: 'Стены. Выравнивание / ГКЛ', src: 'wall' },
+  { id: 'wall_fin', name: 'Стены. Финиш, керамогранит', src: 'wall' },
+  { id: 'plumb', name: 'Сантехника. Финиш', src: 'floor' },
+  { id: 'extra', name: 'Дополнительные работы', src: 'floor' }
+];
+// Стандартные расценки: [id, название, единица, цена (null = не задана), разделы, надбавки]
+const DEF = [
+  ['screed', 'Цементно-песчаная стяжка', 'м²', null, ['floor_prep']],
+  ['primer', 'Грунтование', 'м²', 100, ['floor_prep', 'wall_fin']],
+  ['hydro', 'Гидроизоляция', 'м²', 300, ['floor_prep', 'wall_prep']],
+  ['chase', 'Заполнение сантехнических штроб', 'п.м.', 500, ['floor_prep', 'extra']],
+  ['tile_floor', 'Укладка керамогранита на пол', 'м²', 3000, ['floor_fin'], 1],
+  ['grout', 'Затирка швов эпоксидная', 'м²', 600, ['floor_fin', 'wall_fin']],
+  ['demo', 'Демонтаж', 'м²', null, ['wall_prep']],
+  ['gkl', 'ГКЛ по каркасу + инсталляция', 'м²', null, ['wall_prep']],
+  ['tile_wall', 'Укладка керамогранита на стену', 'м²', 3000, ['wall_fin'], 1],
+  ['holes', 'Отверстия', 'шт', 500, ['wall_fin', 'extra']],
+  ['cut45', 'Запил под 45°', 'п.м.', 1200, ['wall_fin', 'extra']],
+  ['outer', 'Затирка внешнего угла', 'п.м.', 800, ['wall_fin', 'plumb', 'extra']],
+  ['hatch_tile', 'Люк керамогранит', 'шт', null, ['wall_fin', 'plumb']],
+  ['tray_s', 'Изготовление душевого поддона до 0,8 м²', 'шт', 20000, ['plumb']],
+  ['tray_l', 'Изготовление душевого поддона более 0,8 м²', 'шт', 25000, ['plumb']],
+  ['tray_clad', 'Облицовка душевого поддона', 'шт', 25000, ['plumb']],
+  ['bath', 'Установка ванной', 'шт', 3000, ['plumb']],
+  ['screen', 'Экран для ванной с нишей', 'шт', 10000, ['plumb']],
+  ['inst_clad', 'Облицовка инсталляции', 'шт', 15000, ['plumb']],
+  ['inst_box', 'Короб на инсталляцию', 'шт', 5000, ['extra']],
+  ['aqua', 'Короб / ниша аквапанель', 'шт', 5000, ['extra']],
+  ['clean', 'Чистый срез', 'п.м.', 200, ['extra']],
+  ['led', 'Монтаж профиля под светодиодную ленту', 'шт', 1000, ['extra']],
+  ['inner', 'Затирка внутреннего угла', 'п.м.', 350, ['extra']],
+  ['decor', 'Декоративный элемент', 'шт', 2000, ['extra']],
+  ['magnet', 'Магнитный люк скрытого монтажа', 'шт', 5000, ['extra']],
+  ['warm', 'Тёплый пол', 'м²', 1500, ['extra']],
+  ['shelf', 'Полки', 'шт', 3500, ['extra']],
+  ['lift', 'Подъём материала', 'шт', 5000, ['extra']],
+  ['podium', 'Подиум. Песко-бетон по маякам', 'шт', 2500, ['extra']]
+];
+const defPrices = () => DEF.map(([id, name, unit, price, cats, mod]) => ({ id, name, unit, price, cats: [...cats], mod: !!mod, desc: '' }));
+const KIT = [['primer', 'floor_prep'], ['hydro', 'floor_prep'], ['tile_floor', 'floor_fin'], ['grout', 'floor_fin'], ['primer', 'wall_fin'], ['tile_wall', 'wall_fin'], ['grout', 'wall_fin']];
+const MODS = { small: 'Мелкий формат', geo: 'Сложная геометрия' };
+
+// Разделы: стандартные плюс свои. В смете хранится снимок, поэтому удаление раздела её не ломает.
+const cats = () => cur ? [...cur.cats, ...db.cats.filter(c => !cur.cats.some(x => x.id === c.id))] : db.cats;
+const catBy = id => cats().find(c => c.id === id) || { id, name: 'Другие работы', src: null };
+const units = () => [...new Set([...UNITS, ...db.prices.map(x => x.unit)])];
+
+/* ───────── Утилиты ───────── */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clone = o => JSON.parse(JSON.stringify(o));
+const r2 = x => Math.round(+(x * 100).toFixed(6)) / 100;
+const parse = s => { // «1 200,5» → 1200.5; пусто → null
+  const t = String(s ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.').replace(/[^\d.]/g, '');
+  const n = parseFloat(t); return isFinite(n) ? n : null;
+};
+const nf = (n, d = 2) => Number(n || 0).toLocaleString('ru-RU', { maximumFractionDigits: d });
+const rub = n => { const v = r2(n || 0); return v.toLocaleString('ru-RU', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + '\u00a0₽'; };
+const big = t => esc(t).replace(/(₽|м²)$/, '<i>$1</i>'); // единица бледнее цифр
+const val = n => n == null ? '' : String(n).replace('.', ',');
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const dRu = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; };
+const tRu = t => { const d = new Date(t); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
+const P = { back: 'M15 5l-7 7 7 7', x: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14', ok: 'M5 12.5l4.5 4.5L19 7.5', copy: 'M9 9h11v11H9zM15 9V4H4v11h5', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', pen: 'M4 20h4L20 8l-4-4L4 16z', doc: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', tag: 'M3 12V4h8l10 10-8 8zM7.5 8.5h.01', save: 'M12 4v11M8 11l4 4 4-4M5 16v4h14v-4', bath: 'M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2', gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0', send: 'M12 15V3M8 7l4-4 4 4M5 13v7h14v-7' };
+const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); };
+let G = null; // объект, который сейчас правится в окне
+
+/* ───────── Расчёт ───────── */
+// Надбавки складываются: 3000 + 5% + 5% = 3300, а не 3000 × 1,05 × 1,05.
+const unitPrice = (it, p) => r2((it.basePrice || 0) * (100 + modPct(it, p)) / 100);
+const modPct = (it, p) => it.mod ? Object.keys(MODS).reduce((s, k) => s + (it.modifiers[k] ? p.modPercent[k] : 0), 0) : 0;
+function recalc(p) {
+  for (const m of p.rooms) {
+    const d = m.dimensions;
+    m.floorAuto = r2((d.length || 0) * (d.width || 0));
+    m.perimeter = r2(d.mode === 'four' ? d.walls.reduce((s, w) => s + (w || 0), 0) : 2 * ((d.length || 0) + (d.width || 0)));
+    m.wallGross = r2(m.perimeter * (d.height || 0));
+    m.openArea = r2(m.openings.reduce((s, o) => s + (o.w || 0) * (o.h || 0) * (o.n || 0), 0));
+    m.wallAuto = Math.max(0, r2(m.wallGross - m.openArea));
+    m.floorArea = m.floorManual ?? m.floorAuto;
+    m.wallArea = m.wallManual ?? m.wallAuto;
+  }
+  for (const it of p.items) {
+    const m = p.rooms.find(x => x.id === it.roomId) || p.rooms[0];
+    if (it.src) it.quantity = it.src === 'floor' ? m.floorArea : m.wallArea;
+    it.finalUnitPrice = unitPrice(it, p);
+    it.total = r2((it.quantity || 0) * it.finalUnitPrice);
+  }
+  p.total = r2(p.items.reduce((s, i) => s + i.total, 0));
+  p.deposit = Math.round(+(p.total * p.depositPercent / 100).toFixed(4)); // до целого рубля
+  p.rest = r2(p.total - p.deposit);
+  return p;
+}
+
+/* ───────── Хранилище ───────── */
+const KEY = 'smeta.db', DRAFT = 'smeta.draft';
+const DEMO = !!window.claude || window.self !== window.top; // просмотр внутри другого сайта
+let memOnly = false; const mem = {};
+try { localStorage.setItem('smeta.t', '1'); localStorage.removeItem('smeta.t'); } catch { memOnly = true; }
+const lsGet = k => { try { return memOnly ? mem[k] ?? null : localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { if (memOnly) { mem[k] = v; return true; } try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch { toast('Не удалось записать данные: память браузера заполнена. Сделайте резервную копию.'); return false; } };
+
+const num = (v, d = null) => { const n = typeof v === 'number' ? v : parse(v); return n == null || !isFinite(n) ? d : Math.max(0, n); };
+const str = (v, n = 2000) => typeof v === 'string' ? v.slice(0, n) : '';
+const cleanUnit = u => str(u, 14).trim() || 'шт';
+const cleanCats = a => { const l = (Array.isArray(a) ? a : DEFCATS).map(c => ({ id: str(c?.id, 60) || uid(), name: str(c?.name, 100) || 'Раздел', src: ['floor', 'wall'].includes(c?.src) ? c.src : null })); return l.length ? l : clone(DEFCATS); };
+const cleanPrice = cs => x => { const c = (Array.isArray(x?.cats) ? x.cats : []).filter(c => cs.some(k => k.id === c)); return { id: str(x?.id, 60) || uid(), name: str(x?.name, 200) || 'Работа', unit: cleanUnit(x?.unit), price: num(x?.price), cats: c.length ? c : [cs.at(-1).id], mod: !!x?.mod, desc: str(x?.desc) }; };
+const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
+const newTile = x => ({ id: str(x?.id, 60) || uid(), name: str(x?.name, 60) || 'Плитка', w: num(x?.w, 60), h: num(x?.h, 60), j: num(x?.j, 2), color: hex(x?.color, '#dcd8cf'), grout: hex(x?.grout, '#77746c'), box: num(x?.box), img: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x?.img) && x.img.length < 2e5 ? x.img : null });
+const cleanLay = (l, ids, d) => ({ tile: l && (l.tile === null || ids.includes(l.tile)) ? l.tile : d, rot: !!l?.rot, pat: ['half', 'third'].includes(l?.pat) ? l.pat : 'grid', ox: signed(l?.ox), oy: signed(l?.oy), top: num(l?.top) });
+const signed = v => typeof v === 'number' && isFinite(v) ? v : 0;
+const wallNo = (v, d = 0) => [0, 1, 2, 3].includes(+v) ? +v : d;
+function cleanRoom(x, ids) {
+  const d = x?.dimensions || {}, p = x?.plan || {}, arr = a => Array.isArray(a) ? a : [];
+  return {
+    id: str(x?.id, 60) || uid(), name: str(x?.name, 100) || 'Помещение',
+    dimensions: { mode: d.mode === 'four' ? 'four' : 'box', length: num(d.length), width: num(d.width), height: num(d.height), walls: [0, 1, 2, 3].map(i => num(d.walls?.[i])) },
+    floorManual: num(x?.floorManual), wallManual: num(x?.wallManual),
+    openings: arr(x?.openings).map(o => ({ w: num(o?.w), h: num(o?.h), n: num(o?.n, 1), wall: wallNo(o?.wall, 2), x: num(o?.x), y: num(o?.y, 0) })),
+    plan: {
+      sync: p.sync !== false,
+      lays: Object.fromEntries(['floor', ...Plan.SURF].map(k => [k, cleanLay(p.lays?.[k], ids, ids[0])])),
+      objects: arr(p.objects).filter(o => Plan.TYPES[o?.type]).map(o => { const T = Plan.TYPES[o.type]; return { id: str(o.id, 60) || uid(), type: o.type, name: str(o.name, 60) || T[0], w: num(o.w, T[1]), d: num(o.d, T[2]), h: num(o.h, T[3]), elev: num(o.elev, 0), wall: wallNo(o.wall), off: num(o.off, 0), dist: num(o.dist, 0), cut: !!o.cut, color: hex(o.color, T[7]), lay: cleanLay(o.lay, ids, null), ...(Plan.GEN[o.type] ? { shape: Plan.SHAPES[o.shape] ? o.shape : 'rect', a: num(o.a), b: num(o.b), flip: !!o.flip, axis: o.axis === 'prof' ? 'prof' : 'plan', pts: arr(o.pts).slice(0, 40).map(q => [num(q?.[0], 0), num(q?.[1], 0)]) } : {}), ...(o.type === 'tray' ? { fall: o.fall === 'one' ? 'one' : 'env', slope: num(o.slope, 2), drain: { kind: o.drain?.kind === 'line' ? 'line' : 'point', w: num(o.drain?.w, 10), h: num(o.drain?.h, 10), x: num(o.drain?.x), y: num(o.drain?.y) } } : {}) }; }),
+      zones: arr(p.zones).map(z => ({ id: str(z?.id, 60) || uid(), name: str(z?.name, 60) || 'Вставка', surf: ['floor', ...Plan.SURF].includes(z?.surf) ? z.surf : 'floor', x: num(z?.x, 0), y: num(z?.y, 0), w: num(z?.w, 60), h: num(z?.h, 60), lay: cleanLay(z?.lay, ids, ids[0]) }))
+    }
+  };
+}
+const cleanSet = s => ({ depositPercent: Math.min(100, num(s?.depositPercent, 30)), modPercent: { small: num(s?.modPercent?.small, 5), geo: num(s?.modPercent?.geo, 5) }, master: str(s?.master, 100), phone: str(s?.phone, 40), stages: Array.isArray(s?.stages) && s.stages.length ? s.stages.map(x => str(x, 40)).filter(Boolean) : ['Замер', 'Монтаж', 'Завершена'], lastBackup: num(s?.lastBackup, 0) });
+function cleanProject(x) {
+  const now = Date.now(), cs = cleanCats(x?.cats);
+  const tiles = (Array.isArray(x?.tiles) && x.tiles.length ? x.tiles : [{ name: 'Плитка 1' }]).map(newTile), ids = tiles.map(t => t.id);
+  // Сметы из прошлой версии: размеры лежали прямо в смете, превращаем их в первое помещение
+  const rooms = (Array.isArray(x?.rooms) && x.rooms.length ? x.rooms : [{ name: 'Помещение 1', dimensions: x?.dimensions, openings: x?.openings, floorManual: x?.floorManual, wallManual: x?.wallManual }]).map(m => cleanRoom(m, ids));
+  return recalc({
+    id: str(x?.id, 60) || uid(), createdAt: num(x?.createdAt, now), updatedAt: num(x?.updatedAt, now), date: /^\d{4}-\d\d-\d\d$/.test(x?.date) ? x.date : today(),
+    clientName: str(x?.clientName, 200), clientAddress: str(x?.clientAddress, 300), clientPhone: str(x?.clientPhone, 40), notes: str(x?.notes, 5000), stage: str(x?.stage, 40) || 'Замер',
+    rooms, tiles, reserve: num(x?.reserve, 10), minCut: num(x?.minCut, 10), cats: cs,
+    items: (Array.isArray(x?.items) ? x.items : []).map(i => ({ id: str(i?.id, 60) || uid(), roomId: rooms.some(m => m.id === i?.roomId) ? i.roomId : rooms[0].id, priceId: str(i?.priceId, 60), category: cs.some(c => c.id === i?.category) ? i.category : cs.at(-1).id, name: str(i?.name, 200) || 'Работа', unit: cleanUnit(i?.unit), quantity: num(i?.quantity), src: ['floor', 'wall'].includes(i?.src) ? i.src : null, basePrice: num(i?.basePrice), customPrice: !!i?.customPrice, mod: !!i?.mod, modifiers: { small: !!i?.modifiers?.small, geo: !!i?.modifiers?.geo } })),
+    modPercent: { small: num(x?.modPercent?.small, 5), geo: num(x?.modPercent?.geo, 5) }, depositPercent: Math.min(100, num(x?.depositPercent, 30)),
+    prices: (Array.isArray(x?.prices) ? x.prices : defPrices()).map(cleanPrice(cs)), contract: x?.contract?.name ? { name: str(x.contract.name, 200) } : null
+  });
+}
+const cleanDb = d => { const cs = cleanCats(d?.cats); return { version: 2, cats: cs, projects: (Array.isArray(d?.projects) ? d.projects : []).map(cleanProject), prices: (Array.isArray(d?.prices) ? d.prices : defPrices()).map(cleanPrice(cs)), settings: cleanSet(d?.settings) }; };
+let db;
+function loadDb() {
+  const raw = lsGet(KEY); let d = null;
+  if (raw) try { d = JSON.parse(raw); } catch { lsSet(KEY + '.broken', raw); }
+  db = cleanDb(d);
+}
+const saveDb = () => lsSet(KEY, JSON.stringify(db));
+
+// Договоры лежат отдельно, в IndexedDB
+const files = (mode, fn) => new Promise((ok, no) => {
+  const q = indexedDB.open('smeta-files', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('f');
+  q.onerror = () => no(q.error);
+  q.onsuccess = () => { const t = q.result.transaction('f', mode), r = fn(t.objectStore('f')); t.oncomplete = () => { ok(r.result); q.result.close(); }; t.onerror = t.onabort = () => no(t.error); };
+});
+
+/* ───────── Состояние ───────── */
+let tab = 'home', cur = null, step = 'obj', dirty = false, doc = false, isNew = false, ri = 0, sel = 'floor', flat = false, actObj = null;
+const R = () => cur.rooms[ri = Math.min(ri, cur.rooms.length - 1)];
+let q = '', fStage = '', sort = 'upd', draftT;
+const newProject = () => cleanProject({ cats: clone(db.cats), prices: clone(db.prices), modPercent: db.settings.modPercent, depositPercent: db.settings.depositPercent, stage: db.settings.stages[0] });
+const makeItem = (pr, cat, room, qty) => {
+  if (cur && !cur.cats.some(c => c.id === cat)) cur.cats.push(clone(catBy(cat)));
+  const src = pr.unit === 'м²' && qty == null ? catBy(cat).src : null;
+  return { id: uid(), roomId: room.id, priceId: pr.id, category: cat, name: pr.name, unit: pr.unit, quantity: qty ?? (pr.unit === 'шт' ? 1 : null), src, basePrice: pr.price, customPrice: false, mod: pr.mod, modifiers: { small: false, geo: false } };
+};
+const writeDraft = () => { clearTimeout(draftT); if (cur && dirty) lsSet(DRAFT, JSON.stringify({ isNew, step, p: cur })); };
+const touch = () => { dirty = true; recalc(cur); live(); if (step === 'plan') planSoon(); clearTimeout(draftT); draftT = setTimeout(writeDraft, 300); };
+const closeEditor = () => { clearTimeout(draftT); lsSet(DRAFT, null); cur = null; dirty = doc = false; tab = 'home'; render(); scrollTo(0, 0); };
+const open = (p, s = 'obj', fresh = false) => { cur = clone(p); recalc(cur); isNew = fresh; dirty = false; doc = false; step = s; ri = 0; sel = 'floor'; actObj = null; render(); scrollTo(0, 0); };
+function save(quiet) {
+  if (!cur.clientName.trim()) { step = 'obj'; doc = false; render(); const e = $('#clientName'); e.classList.add('bad'); e.focus(); toast('Укажите имя заказчика, чтобы сохранить смету'); return false; }
+  cur.updatedAt = Date.now(); recalc(cur);
+  const i = db.projects.findIndex(x => x.id === cur.id), prev = db.projects[i];
+  i < 0 ? db.projects.push(clone(cur)) : db.projects[i] = clone(cur);
+  if (!saveDb()) { i < 0 ? db.projects.pop() : db.projects[i] = prev; return false; }
+  clearTimeout(draftT); lsSet(DRAFT, null); dirty = false; isNew = false;
+  navigator.storage?.persist?.().catch(() => {});
+  if (!quiet) toast(memOnly ? 'Сохранено только до закрытия страницы' : 'Смета сохранена');
+  return true;
+}
+
+/* ───────── Экраны ───────── */
+const stageOpts = v => [...new Set([...db.settings.stages, v])].filter(Boolean).map(s => `<option${s === v ? ' selected' : ''}>${esc(s)}</option>`).join('');
+const stageCls = s => 's' + db.settings.stages.indexOf(s);
+
+function render() {
+  document.body.classList.toggle('edit', !!cur);
+  document.querySelectorAll('nav button').forEach(b => b.dataset.v === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $('#bar').hidden = !cur;
+  if (cur) return doc ? viewDoc() : viewEdit();
+  ({ home: viewHome, prices: viewPrices, settings: viewSettings })[tab]();
+}
+
+const LOGO = 'data:image/jpeg;base64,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HSHzazoPnlRzLL77pJXq/wBr05RurLtX09FTN+/O8Nz6DqfkuE6y9qKipjJTaUt7qyUbe+VYLIh5hnU/PCjjeLvc9RVjqy8XCorql2/PO8ux6DoPkrMNA6BTFYa1wR8s9qjXGpNbTGS+XWeojzltO08kTfRg2WAaxrRsFUis3isR0IiIkREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQERUPkDfMnuQVr2ninramOlpIJKiplPKyKJpc5x8gF1DQHATUetOyrLgHWezu3Ekzf30o/kZ+pwpRaK4bad0DTCO0ULRUEYfVy/HNJ6u7vQYCiZiGN80R0j9oT2aLrd+yrNV1DrbSH4hRwkGd4/mPRn4lSS0xo6x6NohR2S3Q0kfRzmjL5PNzjuViNa8U9MaCicLpXtdWYy2jp/jmd8vu+pwo3a29orU2pu0prMP2LbnZGYzzTvHm/u+X1VeZYavkSV1lxO0xoWI/te5RtqcZbSQ/HM7/SOnzwo7a09pXUF97Sm07ALPRnI7c4fUOHr0b8vquLPDpZXzTPfLM85c97i5zj4kle9FaIiG1cMR2qqZqivqX1VbUS1NTIculmeXOcfUqkDCIpbRGhEREiIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgLwuDRkqungnrqqKko4JaiqmdysiiaXOcfAAKQ3Dj2any9jctaOLRs5tsidv8A/UcPyH1TpS2SK9uN6L4fah4g1fY2ajJp2nEtZL8MMfq7vPkN1Kjh5wI09ojsqyqYLreW7+81DfgjP8jOg9Tkrfaipsmi7IHyvpLXaaVuB0jjaPADvP4qO/ED2mairMtBo2EwRbtNxqG/GfNjO71O/kq7menNNrZOId41jxA09oSk7e9XBkLyMx07Pimk/pYN/mdlGjXXtGag1IZaSwMNmtzsjtAc1Eg/q6N+X1XIKypqrnVyVlfUy1VXKcvlmcXOcfUqjGFMRENaYYjt44OllfNM98szzlz3uLnOPiSV6iKW2hEREiIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiIPCcDJW5aA4XX/iPVf3CL3e2MdiWvmBEbfJv8R8gtUo/dff6Q1wcaIStMwZ1LM74+SmHBxw4bWCy08VDc2Np4Iw2Okpqdxc0Y6YxjPzUT/THJaY4hsPD/hZYOHdKBbqftrg8YlrpgDK/0/hHkFrXErj1ZNE9rQW7kut7G3Yxu/dQn+dw7/Ib+i4zxF9oS86uZLb7EyS02l+Wvfzf3iYebh9keQ+q462MN36k9SVHr+2dMU25sz2rNZX3XVeay+Vz5yD+7gb8MUQ8Gt6D81gwABsvUVnTERHQiIiRERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQMZVPIPBVIgdEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREH//Z'; // логотип: коричневая плашка, круг из мха, рисовые буквы
+const logoImg = new Image(); logoImg.src = LOGO; // заранее, чтобы успел попасть в PDF
+const logo = cls => `<img class="${cls}" src="${LOGO}" alt="Логотип">`;
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
+function viewHome() {
+  const done = db.settings.stages.at(-1), act = db.projects.filter(p => p.stage !== done), cnt = s => db.projects.filter(p => p.stage === s).length;
+  $('#head').innerHTML = `<div class="row hi">${logo('ava')}<h2 style="flex:1">${esc(db.settings.master) || 'Мои объекты'}</h2><button class="ib rb" data-a="tab" data-v="settings" aria-label="Настройки">${ic('gear')}</button></div>`;
+  const top = `<div class="top2 st"><section class="dark"><div class="row sp"><span class="sm">Сметы в работе</span><span class="pill">${act.length} ${plural(act.length, 'объект', 'объекта', 'объектов')}</span></div><b class="big num">${big(rub(act.reduce((s, p) => s + p.total, 0)))}</b>
+    <div class="dts" aria-hidden="true">${db.settings.stages.map((s, i) => `<i class="s${i}"></i>`.repeat(Math.min(24, cnt(s)))).join('')}</div><div class="key">${db.settings.stages.map(s => `<span>${esc(s)}: ${cnt(s)}</span>`).join('')}</div></section>
+    <div class="q">${[['new', '', 'plus', 'Новая'], ['newkit', '', 'bath', 'Санузел'], ['tab', 'prices', 'tag', 'Цены'], ['tab', 'settings', 'save', 'Копия']].map(([a, v, i, t]) => `<button data-a="${a}" data-v="${v}"><i>${ic(i)}</i>${t}</button>`).join('')}</div></div>`;
+  const n = db.projects.length;
+  const old = n && !DEMO && Date.now() - Math.max(db.settings.lastBackup, Math.min(...db.projects.map(p => p.createdAt))) > 14 * 864e5;
+  $('#view').innerHTML =
+    (memOnly ? `<p class="note err">Браузер запретил хранить данные: сметы пропадут после закрытия страницы. Откройте приложение не в режиме инкогнито.</p>` : '') +
+    (DEMO ? `<p class="note">Это пробный просмотр. Печать, отправка PDF и работа без интернета включатся в установленном приложении. Рабочие сметы ведите там.</p>` : '') +
+    (n ? `<div class="st" style="margin-top:${memOnly || DEMO ? 14 : 0}px">${top}<div class="find st"><input class="in" id="q" type="search" placeholder="Поиск: имя, адрес, телефон" aria-label="Поиск" value="${esc(q)}" style="margin:0;background-color:var(--card);border-color:var(--card)"><select class="in" id="sort" style="margin:0;background-color:var(--card);border-color:var(--card)" aria-label="Сортировка">${[['upd', 'Сначала недавно изменённые'], ['new', 'Сначала новые'], ['old', 'Сначала старые'], ['sum', 'Сначала дорогие']].map(([v, t]) => `<option value="${v}"${sort === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div class="chips">${['', ...new Set([...db.settings.stages, ...db.projects.map(p => p.stage)])].map(s => `<button class="chip" data-a="fstage" data-v="${esc(s)}" aria-pressed="${fStage === s}">${esc(s || 'Все')}<b>${s ? cnt(s) : n}</b></button>`).join('')}</div></div>
+    <div class="objs" id="objs"></div>${old ? `<p class="note" style="margin-top:16px">Копии данных нет больше двух недель. <button class="lk" data-a="tab" data-v="settings">Сделать копию</button></p>` : ''}`
+      : `<div class="card empty" style="margin-top:${memOnly || DEMO ? 14 : 0}px">${logo('tiles')}<h1>Первая смета <span>за пару минут</span></h1><p class="mute">Введите размеры, выберите работы, и приложение посчитает итог и предоплату.</p><button class="btn go w" data-a="new">${ic('plus')}Новая смета</button><button class="btn w" data-a="sample">Посмотреть на примере</button></div>`);
+  if (n) listObjs();
+}
+function listObjs() {
+  const s = q.trim().toLowerCase();
+  const list = db.projects.filter(p => (!fStage || p.stage === fStage) && (!s || `${p.clientName} ${p.clientAddress} ${p.clientPhone}`.toLowerCase().includes(s)))
+    .sort({ upd: (a, b) => b.updatedAt - a.updatedAt, new: (a, b) => b.createdAt - a.createdAt, old: (a, b) => a.createdAt - b.createdAt, sum: (a, b) => b.total - a.total }[sort]);
+  $('#objs').innerHTML = list.map(p => `<article class="card obj"><button class="bd" data-a="open" data-v="${esc(p.id)}"><span class="row"><span class="ini">${esc([...p.clientName.replace(/^Пример: /, '')].filter((c, i, a) => /\p{L}/u.test(c) && (!i || a[i - 1] === ' ')).slice(0, 2).join('').toUpperCase() || '#')}</span><span class="nm"><b>${esc(p.clientName)}</b><span class="mute sm">${esc(p.clientAddress) || 'Адрес не указан'}</span></span><span class="stg ${stageCls(p.stage)}">${esc(p.stage)}</span></span>
+    <span class="sum big num">${big(rub(p.total))}</span><span class="mute sm">Создана ${tRu(p.createdAt)}, изменена ${tRu(p.updatedAt)}</span></button>
+    <div class="ft"><button class="btn" data-a="open" data-v="${esc(p.id)}">Открыть</button><button class="btn" data-a="edit" data-v="${esc(p.id)}">Изменить</button><button class="ib" data-a="client" data-v="${esc(p.id)}" aria-label="Смета для клиента">${ic('doc')}</button><button class="ib" data-a="dup" data-v="${esc(p.id)}" aria-label="Дублировать">${ic('copy')}</button><button class="ib" data-a="delp" data-v="${esc(p.id)}" aria-label="Удалить">${ic('del')}</button></div></article>`).join('')
+    || `<p class="mute">Ничего не найдено. Измените поиск или выберите другую стадию.</p>`;
+}
+
+/* Редактор */
+const STEPS = [['obj', 'Объект'], ['size', 'Размеры'], ['work', 'Работы'], ['plan', 'Раскладка'], ['sum', 'Итог']];
+function viewEdit() {
+  $('#head').innerHTML = `<div class="row"><button class="ib" data-a="back" aria-label="Назад к объектам">${ic('back')}</button><span class="ttl">${esc(cur.clientName) || 'Новая смета'}</span></div>
+    <div class="steps">${STEPS.map(([k, t]) => `<button data-a="step" data-v="${k}"${k === step ? ' aria-current="step"' : ''}>${t}</button>`).join('')}</div>`;
+  $('#bar').innerHTML = `<div class="wrap"><div><span class="mute sm">Итого</span><b class="big num" data-l="total"></b></div><button class="btn go" data-a="save">Сохранить</button></div>`;
+  $('#view').innerHTML = `<div class="narrow st">${({ obj: vObj, size: vSize, work: vWork, plan: vPlan, sum: vSum })[step]()}</div>`;
+  live(); $('.steps [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); if (step === 'plan') planDraw();
+}
+const fld = (k, label, attrs = '') => `<label class="f">${label}<input class="in" id="${k}" data-f="${k}" value="${esc(cur[k])}" ${attrs}></label>`;
+const nfld = (path, label, v, ph = '0') => `<label class="f">${label}<input class="in num" id="${path.replace(/\W/g, '-')}" data-n="${path}" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${val(v)}"></label>`;
+const next = (s, t) => `<button class="btn dk w" data-a="step" data-v="${s}">${t}</button>`;
+
+const vObj = () => `<section class="card st"><h2>Заказчик</h2>${fld('clientName', 'Имя', 'placeholder="Иван Иванов" autocomplete="off"')}${fld('clientAddress', 'Адрес', 'placeholder="Улица, дом, квартира" autocomplete="off"')}${fld('clientPhone', 'Телефон (необязательно)', 'type="tel" autocomplete="off"')}
+  <div class="g2"><label class="f">Стадия<select class="in" id="stage" data-f="stage">${stageOpts(cur.stage)}</select></label>${fld('date', 'Дата составления', 'type="date"')}</div>
+  <label class="f">Комментарий для себя (клиент не увидит)<textarea class="in" id="notes" data-f="notes">${esc(cur.notes)}</textarea></label></section>
+  ${DEMO ? '' : `<section class="card st"><h2>Договор</h2>${cur.contract ? `<p style="overflow-wrap:anywhere"><b>${esc(cur.contract.name)}</b></p><div class="g2"><button class="btn" data-a="copen">Открыть</button><button class="btn no" data-a="cdel">Удалить</button></div>` : `<p class="mute sm">Файл хранится только на этом устройстве.</p><button class="btn ln" data-a="cadd">Прикрепить файл</button>`}</section>`}
+  ${next('size', 'Дальше: размеры')}`;
+
+const roomBar = () => `<div class="chips" role="group" aria-label="Помещения">${cur.rooms.map((m, i) => `<button class="chip" data-a="room" data-v="${i}" aria-pressed="${i === ri}">${esc(m.name)}</button>`).join('')}<button class="chip" data-a="radd">+ Помещение</button></div>`;
+const areaBox = (k, title, o) => { const m = R(), man = m[k + 'Manual'] != null; return `<div class="area${o ? ' o' : ''}"><div class="row sp"><h3>${title}</h3><button class="lk" data-a="man" data-v="${k}">${man ? 'Вернуть авторасчёт' : 'Изменить'}</button></div>
+  <b class="big num" data-l="${k}Area"></b><p class="sm mute" data-l="${k}Exp"></p>${man ? `<div style="margin-top:8px">${nfld(`rooms.${ri}.${k}Manual`, 'Площадь вручную, м²', m[k + 'Manual'])}</div>` : ''}</div>`; };
+const dimFields = () => { const d = R().dimensions, p = `rooms.${ri}.dimensions.`; return `<div class="g3">${nfld(p + 'length', 'Длина, м', d.length, '2')}${nfld(p + 'width', 'Ширина, м', d.width, '1,8')}${nfld(p + 'height', 'Высота, м', d.height, '2,7')}</div>`; };
+const vSize = () => { const m = R(), d = m.dimensions, p = `rooms.${ri}.`; return `${roomBar()}<section class="card st"><label class="f">Название помещения<input class="in" id="roomName" data-rn value="${esc(m.name)}" autocomplete="off"></label>${dimFields()}
+  <div class="seg"><button data-a="mode" data-v="box" aria-pressed="${d.mode === 'box'}">Прямоугольное</button><button data-a="mode" data-v="four" aria-pressed="${d.mode === 'four'}">4 разные стены</button></div>
+  ${d.mode === 'four' ? `<div class="g2 g4">${d.walls.map((w, i) => nfld(p + 'dimensions.walls.' + i, `Стена ${i + 1}, м`, w)).join('')}</div>` : ''}${areaBox('floor', 'Площадь пола')}</section>
+  <section class="card st"><h2>Проёмы</h2>${m.openings.map((o, i) => `<div class="row" style="align-items:end"><div class="g3" style="flex:1;gap:8px">${nfld(`${p}openings.${i}.w`, 'Ширина, м', o.w)}${nfld(`${p}openings.${i}.h`, 'Высота, м', o.h)}${nfld(`${p}openings.${i}.n`, 'Кол-во', o.n)}</div><button class="ib" data-a="odel" data-v="${i}" aria-label="Удалить проём">${ic('x')}</button></div>`).join('') || '<p class="mute sm">Площадь дверей и окон вычитается из стен.</p>'}
+  <div class="g2"><button class="btn ln" data-a="oadd" data-v="door">+ Дверь 0,8×2</button><button class="btn ln" data-a="oadd">+ Другой</button></div>${areaBox('wall', 'Площадь стен', 1)}</section>
+  <div class="g2"><button class="btn ln" data-a="rdup">Дублировать</button>${cur.rooms.length > 1 ? '<button class="btn no" data-a="rdel">Удалить</button>' : '<button class="btn ln" data-a="radd">+ Помещение</button>'}</div>${next('work', 'Дальше: работы')}`; };
+
+const mine = () => cur.items.filter(i => i.roomId === R().id);
+const vWork = () => {
+  const list = mine();
+  return `${roomBar()}${list.length ? '' : `<section class="card st"><h2>С чего начать</h2><p class="mute">Набор «Санузел» сразу добавит грунтование, гидроизоляцию пола, укладку и затирку на пол и стены. Лишнее можно убрать.</p><button class="btn go" data-a="kit">Добавить набор «Санузел»</button></section>`}
+  ${cats().map(c => { const its = list.filter(i => i.category === c.id); return `<section class="card sec"><div class="hd"><h2>${esc(c.name)}</h2>${its.length ? `<b class="num" data-l="cat-${esc(c.id)}"></b>` : ''}</div>${its.map(vItem).join('')}<button class="add" data-a="pick" data-v="${esc(c.id)}">${ic('plus')}Добавить работу</button></section>`; }).join('')}
+  <div class="g2"><button class="btn" data-a="own" data-v="">+ Своя услуга</button><button class="btn" data-a="catnew">+ Свой раздел</button></div>
+  ${cur.items.some(i => i.mod) ? `<section class="card st"><h2>Размер надбавок в этой смете</h2><div class="g2">${nfld('modPercent.small', 'Мелкий формат, %', cur.modPercent.small)}${nfld('modPercent.geo', 'Сложная геометрия, %', cur.modPercent.geo)}</div><p class="mute sm">Мелкий формат: плитка 30×60 см и меньше. Надбавки складываются.</p></section>` : ''}
+  <button class="btn ln w" data-a="reprice">Обновить цены по моим расценкам</button>${next('plan', 'Дальше: раскладка')}`;
+};
+const vItem = it => {
+  const tray = /^tray_[sl]$/.test(it.priceId);
+  return `<div class="it"><div class="row" style="align-items:flex-start"><span class="nm" style="padding-top:11px">${esc(it.name)}</span><button class="ib" data-a="idel" data-v="${esc(it.id)}" aria-label="Удалить работу">${ic('del')}</button></div>
+  ${tray ? `<div class="seg" style="margin-bottom:10px"><button data-a="tray" data-v="${esc(it.id)}" data-w="tray_s" aria-pressed="${it.priceId === 'tray_s'}">До 0,8 м²</button><button data-a="tray" data-v="${esc(it.id)}" data-w="tray_l" aria-pressed="${it.priceId === 'tray_l'}">Более 0,8 м²</button></div>` : ''}
+  <div class="calc"><label class="f">Количество, ${esc(it.unit)}<input class="in num" id="q-${esc(it.id)}" data-q="${esc(it.id)}" inputmode="decimal" autocomplete="off" placeholder="0" value="${val(it.quantity)}"></label><span>×</span>
+  <label class="f">Цена, ₽<input class="in num" id="p-${esc(it.id)}" data-p="${esc(it.id)}" inputmode="decimal" autocomplete="off" placeholder="цена" value="${val(it.basePrice)}"></label></div>
+  ${it.unit === 'м²' ? `<div class="seg" style="margin-top:8px">${[['floor', 'Пол'], ['wall', 'Стены']].map(([k, t]) => `<button data-a="src" data-v="${esc(it.id)}" data-w="${k}">${t} <span data-l="src-${k}"></span></button>`).join('')}</div>` : ''}
+  ${it.mod ? `<div class="chips" style="margin-top:10px;flex-wrap:wrap">${Object.entries(MODS).map(([k, t]) => `<button class="chip o" data-a="mod" data-v="${esc(it.id)}" data-w="${k}" aria-pressed="${it.modifiers[k]}">${t} +<span data-l="pct-${k}"></span>%</button>`).join('')}</div>` : ''}
+  <div class="res"><span class="sm mute" data-l="exp-${esc(it.id)}"></span><b class="big num" data-l="it-${esc(it.id)}"></b></div></div>`;
+};
+const problems = () => cur.items.filter(i => !i.quantity || i.basePrice == null);
+const vSum = () => { const bad = problems(); return `<section class="dark total"><div class="gauge"><svg viewBox="0 0 330 262" aria-hidden="true" id="ticks"></svg><div><span class="sm">Итого</span><b class="big num" data-l="total"></b><span class="pill" style="margin-top:8px"><span>Предоплата <span data-l="pct"></span>%</span></span></div></div><div class="two"><div><span class="sm">Предоплата</span><b class="big num" data-l="deposit"></b></div><div><span class="sm">Остаток</span><b class="big num" data-l="rest"></b></div></div></section>
+  ${bad.length ? `<p class="note">Не заполнено количество или цена: ${bad.map(i => esc(i.name)).join(', ')}. Работы без количества в смету клиента не попадут.</p>` : ''}
+  <section class="card">${nfld('depositPercent', 'Предоплата, %', cur.depositPercent)}</section><button class="btn go w" data-a="doc">${ic('doc')}Смета для клиента</button>
+  ${cur.rooms.map(m => { const all = cur.items.filter(i => i.roomId === m.id), sum = all.reduce((s, i) => s + i.total, 0); return `<section class="card">${cur.rooms.length > 1 ? `<div class="row sp" style="margin-bottom:8px"><h2>${esc(m.name)}</h2><b class="num">${rub(sum)}</b></div>` : '<h2 style="margin-bottom:10px">Площадь</h2>'}<div class="lr"><span>Пол</span><b class="num">${nf(m.floorArea)} м²</b></div><div class="lr"><span>Стены</span><b class="num">${nf(m.wallArea)} м²</b></div></section>
+  ${cats().map(c => { const its = all.filter(i => i.category === c.id), t = its.reduce((s, i) => s + i.total, 0); return its.length ? `<section class="card"><div class="row sp" style="margin-bottom:8px"><h2>${esc(c.name)}</h2><b class="num">${rub(t)}</b></div><div class="pb"><i style="width:${cur.total ? t / cur.total * 100 : 0}%"></i></div>${its.map(i => `<div class="lr"><span>${esc(i.name)}<br><span class="sm mute" data-l="exp-${esc(i.id)}"></span></span><b class="num">${rub(i.total)}</b></div>`).join('')}</section>` : ''; }).join('') || '<p class="mute">Работы ещё не добавлены.</p>'}`; }).join('')}`; };
+
+// Обновляет только цифры, не трогая поля ввода
+function live() {
+  if (!cur) return;
+  const p = cur, a = R(), m = { total: rub(p.total), deposit: rub(p.deposit), rest: rub(p.rest), pct: nf(p.depositPercent), 'pct-small': nf(p.modPercent.small), 'pct-geo': nf(p.modPercent.geo), floorArea: nf(a.floorArea) + ' м²', wallArea: nf(a.wallArea) + ' м²', 'src-floor': nf(a.floorArea), 'src-wall': nf(a.wallArea),
+    floorExp: `Авторасчёт: ${nf(a.dimensions.length)} × ${nf(a.dimensions.width)} = ${nf(a.floorAuto)} м²`,
+    wallExp: `Авторасчёт: ${nf(a.perimeter)} × ${nf(a.dimensions.height)} = ${nf(a.wallGross)} м²${a.openArea ? `, минус проёмы ${nf(a.openArea)} = ${nf(a.wallAuto)} м²` : ''}` };
+  for (const c of cats()) m['cat-' + c.id] = rub(mine().filter(i => i.category === c.id).reduce((s, i) => s + i.total, 0));
+  document.querySelectorAll('[data-a=src]').forEach(b => b.setAttribute('aria-pressed', item(b.dataset.v)?.src === b.dataset.w));
+  for (const i of p.items) {
+    const on = i.mod ? Object.keys(MODS).filter(k => i.modifiers[k]) : [];
+    m['it-' + i.id] = rub(i.total);
+    m['exp-' + i.id] = i.basePrice == null ? 'Укажите цену' : (on.length ? `${rub(i.basePrice)}${on.map(k => ` + ${nf(p.modPercent[k])}%`).join('')} = ${rub(i.finalUnitPrice)}/${i.unit}. ` : '') + `${nf(i.quantity, 3)} ${i.unit} × ${rub(i.finalUnitPrice)}`;
+    const qi = document.getElementById('q-' + i.id), pi = document.getElementById('p-' + i.id);
+    if (qi) { qi.classList.toggle('bad', i.quantity == null); if (i.src && document.activeElement !== qi) qi.value = val(i.quantity); }
+    if (pi) pi.classList.toggle('bad', i.basePrice == null);
+  }
+  document.querySelectorAll('[data-l]').forEach(e => { const v = m[e.dataset.l]; if (v != null && e.textContent !== v) e.classList.contains('big') ? e.innerHTML = big(v) : e.textContent = v; });
+  // Шкала: доля предоплаты светлыми рисками
+  const g = $('#ticks'); if (g) g.innerHTML = Array.from({ length: 61 }, (_, i) => { const a = (150 + i * 4) * Math.PI / 180, on = i / 60 * 100 <= p.depositPercent && p.depositPercent > 0, c = Math.cos(a), s = Math.sin(a), q = on ? 126 : 132; return `<path d="M${165 + c * q} ${160 + s * q}L${165 + c * 150} ${160 + s * 150}" stroke="${on ? '#F2E6C9' : '#ffffff40'}" stroke-width="${on ? 5 : 3}" stroke-linecap="round"/>`; }).join('');
+}
+
+/* Выбор работ */
+function pickSheet(cat) {
+  const known = new Set(cur.prices.map(x => x.id)), all = [...cur.prices, ...db.prices.filter(x => !known.has(x.id))].filter(x => x.cats.includes(cat));
+  const s = $('#sheet'), top = s.scrollTop;
+  s.innerHTML = `<div class="hd"><h2>${esc(catBy(cat).name)}</h2><button class="ib" data-a="close" aria-label="Закрыть">${ic('x')}</button></div>
+  ${all.map(x => { const on = mine().some(i => i.priceId === x.id && i.category === cat); return `<button class="pick" data-a="pk" data-v="${esc(x.id)}" data-w="${esc(cat)}" aria-pressed="${on}"><span>${esc(x.name)}<small>${x.price == null ? 'цена не задана' : rub(x.price) + '/' + esc(x.unit)}${x.desc ? ', ' + esc(x.desc) : ''}</small></span><i>${ic(on ? 'ok' : 'plus')}</i></button>`; }).join('')}
+  <button class="add" data-a="own" data-v="${esc(cat)}">${ic('plus')}Добавить свою работу</button><div class="bt"><button class="btn dk w" data-a="close">Готово</button></div>`;
+  G = null; if (!s.open) s.showModal(); s.scrollTop = top;
+}
+// Форма услуги: для сметы (own) и для расценок
+function workForm({ item, cat, own }) {
+  const cs = cats(), x = item || { name: '', unit: 'м²', price: null, cats: [cat || cs.at(-1).id], mod: false, desc: '' }, s = $('#sheet'); G = null;
+  s.innerHTML = `<form class="fm"><div class="hd"><h2>${item ? 'Изменить услугу' : 'Новая услуга'}</h2><button type="button" class="ib" data-a="close" aria-label="Закрыть">${ic('x')}</button></div><div class="bd">
+  <label class="f">Название<input class="in" id="w-name" value="${esc(x.name)}" placeholder="Например, укладка мозаики" autocomplete="off"></label>
+  <label class="f">Раздел<select class="in" id="w-cat">${x.cats.length > 1 ? `<option value="">Несколько: ${x.cats.map(c => esc(catBy(c).name)).join('; ')}</option>` : ''}${cs.map(c => `<option value="${esc(c.id)}"${x.cats.length === 1 && x.cats[0] === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="+">+ Новый раздел</option></select></label>
+  <label class="f" id="w-ncl" hidden>Название нового раздела<input class="in" id="w-newcat" placeholder="Например, шпаклёвка" autocomplete="off"></label>
+  <div><label class="f">Единица измерения<input class="in" id="w-unit" value="${esc(x.unit)}" maxlength="14" autocomplete="off" placeholder="Впишите свою или выберите"></label><div class="chips" style="margin:8px 0 0;padding:0;flex-wrap:wrap">${units().map(u => `<button type="button" class="chip o" data-a="unit" data-v="${esc(u)}" aria-pressed="${u === x.unit}">${esc(u)}</button>`).join('')}</div></div>
+  <div class="${own ? 'g2' : ''}"><label class="f">Цена за единицу, ₽<input class="in num" id="w-price" inputmode="decimal" value="${val(x.price)}" autocomplete="off"></label>${own ? '<label class="f">Количество<input class="in num" id="w-qty" inputmode="decimal" autocomplete="off" placeholder="0"></label>' : ''}</div>
+  <label class="f">Описание (необязательно)<input class="in" id="w-desc" value="${esc(x.desc)}" autocomplete="off"></label>
+  <label class="row" style="min-height:44px"><input type="checkbox" id="w-mod" style="width:24px;height:24px;accent-color:var(--green)"${x.mod ? ' checked' : ''}><span>Можно включать надбавки за мелкий формат и геометрию</span></label>
+  ${own ? `<label class="row" style="min-height:44px"><input type="checkbox" id="w-keep" checked style="width:24px;height:24px;accent-color:var(--green)"><span>Сохранить в «Мои расценки»</span></label>` : ''}
+  <button class="btn go w">${own ? 'Добавить в смету' : 'Сохранить'}</button>${item ? `<button type="button" class="btn no w" data-a="wdel" data-v="${esc(item.id)}">Удалить услугу</button>` : ''}</div></form>`;
+  if (!s.open) s.showModal(); s.scrollTop = 0;
+  $('#w-cat').onchange = e => { $('#w-ncl').hidden = e.target.value !== '+'; if (e.target.value === '+') $('#w-newcat').focus(); };
+  s.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const need = (id, t) => { $(id).classList.add('bad'); $(id).focus(); toast(t); };
+    const name = $('#w-name').value.trim(), price = parse($('#w-price').value), unit = $('#w-unit').value.trim(), nc = $('#w-newcat').value.trim();
+    let c = $('#w-cat').value;
+    if (!name) return need('#w-name', 'Введите название услуги');
+    if (c === '+' && !nc) return need('#w-newcat', 'Введите название раздела');
+    if (!unit) return need('#w-unit', 'Введите единицу измерения');
+    if (price == null) return need('#w-price', 'Введите цену, можно 0');
+    if (c === '+') { const k = { id: uid(), name: nc, src: null }; db.cats.push(k); c = k.id; saveDb(); }
+    const v = { id: item?.id || uid(), name, price, unit, desc: $('#w-desc').value.trim(), mod: $('#w-mod').checked, cats: c ? [c] : x.cats };
+    if (own) {
+      cur.prices.push(clone(v)); if ($('#w-keep').checked) { db.prices.push(clone(v)); saveDb(); }
+      const it = makeItem(v, c, R(), parse($('#w-qty').value)); if (parse($('#w-qty').value) == null && it.src) { it.src = null; } cur.items.push(it);
+      s.close(); touch(); render(); document.getElementById('q-' + it.id)?.scrollIntoView({ block: 'center' });
+    } else { const i = db.prices.findIndex(z => z.id === v.id); i < 0 ? db.prices.push(v) : db.prices[i] = v; saveDb(); s.close(); render(); toast('Расценка сохранена'); }
+  };
+}
+function catForm(c) {
+  const s = $('#sheet'); G = null;
+  s.innerHTML = `<form><div class="hd"><h2>${c ? 'Изменить раздел' : 'Новый раздел'}</h2><button type="button" class="ib" data-a="close" aria-label="Закрыть">${ic('x')}</button></div><div class="bd"><label class="f">Название<input class="in" id="c-name" value="${esc(c?.name)}" placeholder="Например, шпаклёвка" autocomplete="off"></label>
+  <label class="f">Для работ в м² сразу подставлять<select class="in" id="c-src">${[['', 'Ничего, впишу сам'], ['wall', 'Площадь стен'], ['floor', 'Площадь пола']].map(([v, t]) => `<option value="${v}"${(c?.src || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+  <button class="btn go w">Сохранить</button>${c && db.cats.length > 1 ? `<button type="button" class="btn no w" data-a="catdel" data-v="${esc(c.id)}">Удалить раздел</button>` : ''}</div></form>`;
+  if (!s.open) s.showModal(); $('#c-name').focus();
+  s.querySelector('form').onsubmit = e => {
+    e.preventDefault(); const name = $('#c-name').value.trim(), src = $('#c-src').value || null;
+    if (!name) { $('#c-name').classList.add('bad'); return toast('Введите название раздела'); }
+    if (c) Object.assign(c, { name, src }); else { const k = { id: uid(), name, src }; db.cats.push(k); if (cur) { cur.cats.push(clone(k)); touch(); } }
+    saveDb(); s.close(); render(); toast(c ? 'Раздел сохранён' : 'Раздел добавлен. Теперь добавьте в него услуги.');
+  };
+}
+
+/* ───────── Раскладка плитки ───────── */
+const makeObj = (type, o) => { const T = Plan.TYPES[type]; return { id: uid(), type, name: T[0], w: T[1], d: T[2], h: T[3], elev: T[4], wall: 0, off: 0, dist: 0, cut: !!T[5], color: T[7], lay: Plan.newLay(null), ...(Plan.GEN[type] ? { shape: 'rect', a: null, b: null, flip: false, axis: 'plan', pts: [] } : {}), ...(type === 'tray' ? { fall: 'env', slope: 2, drain: { kind: 'point', w: 10, h: 10, x: null, y: null } } : {}), ...o }; };
+const tileSize = t => `${Plan.fmt(t.w)}×${Plan.fmt(t.h)}`;
+const selId = () => sel.split(':')[1];
+const layOf = () => { const P = R().plan; return sel[1] === ':' ? P[sel[0] === 'z' ? 'zones' : 'objects'].find(o => o.id === selId())?.lay : P.lays[sel]; };
+// Высота рядов при стыковке швов общая для всех стен с этой плиткой
+const setLay = (k, v) => { const P = R().plan, l = layOf(); if (k === 'oy' && P.sync && sel[0] === 'w') { for (const s of Plan.SURF) if (P.lays[s].tile === l.tile && P.lays[s].rot === l.rot) P.lays[s].oy = v; } else l[k] = v; };
+let plan = null, pQ = 0, d2 = null, moving = false, vw = { z: 1, x: 0, y: 0, id: '' };
+const planSoon = () => { cancelAnimationFrame(pQ); pQ = requestAnimationFrame(planDraw); };
+Plan.setOnImg(() => cur && step === 'plan' && planSoon());
+const swatch = t => `<i class="sw" style="background:${t.img ? `url(${t.img}) center/cover` : t.color}"></i>`;
+const tileOpts = v => `<option value="-"${v == null ? ' selected' : ''}>Без плитки</option>${cur.tiles.map(t => `<option value="${esc(t.id)}"${t.id === v ? ' selected' : ''}>${esc(t.name)}, ${tileSize(t)}</option>`).join('')}`;
+const stepper = (k, label, v) => `<div><span class="sm mute" style="font-weight:600">${label}</span><div class="stp"><button class="ib" data-a="nudge" data-v="${k}" data-w="-1" aria-label="${label}: меньше">−</button><input class="in num" id="lay-${k}" data-ln="${k}" inputmode="decimal" autocomplete="off" aria-label="${label}" value="${val(v)}"><button class="ib" data-a="nudge" data-v="${k}" data-w="1" aria-label="${label}: больше">+</button></div></div>`;
+const li = (a, v, name, sub, lead = '') => `<button class="li" data-a="${a}" data-v="${esc(v)}">${lead}<span>${esc(name)}<small>${esc(sub)}</small></span>${ic('pen')}</button>`;
+const WN = i => 'стена ' + (i + 1);
+// Выбранный предмет или проём в общем виде: где стоит и какого размера
+const actRef = () => {
+  if (!actObj || !cur) return null; const m = R(); if (actObj[1] !== ':') return m.plan.objects.find(o => o.id === actObj) || null;
+  const i = +actObj.slice(2), o = m.openings[i], D = plan?.D; if (!o || !D) return null; const w = Plan.r1((o.w || 0) * 100), h = Plan.r1((o.h || 0) * 100), len = Plan.wallLen(D, o.wall);
+  return { op: o, i, name: o.y > 0 ? 'Окно' : 'Дверь или проём', w, h, d: 0, wall: o.wall, off: Plan.r1(Math.max(0, Math.min(o.x ?? (len - w) / 2, len - w))), elev: o.y || 0 };
+};
+const putRef = (q, k, v) => { if (q.op) q.op[{ off: 'x', elev: 'y', wall: 'wall' }[k]] = v; else q[k] = v; };
+const objPanel = o => !o ? '' : `<section class="card st" style="box-shadow:inset 0 0 0 2px var(--orange)"><div class="row sp"><h2>${esc(o.name)}</h2><button class="lk" data-a="${o.op ? 'pedit' : 'oedit'}" data-v="${o.op ? o.i : esc(o.id)}">${o.op ? 'Размеры' : 'Размеры и плитка'}</button></div>
+  <div class="${o.op ? 'g2' : 'g3'}" style="gap:8px">${[['off', 'Вдоль стены'], ['elev', 'От пола'], ...(o.op ? [] : [['dist', 'От стены']])].map(([k, t]) => `<div><span class="sm mute" style="font-weight:600">${t}, см</span><input class="in num" id="om-${k}" data-om="${k}" inputmode="decimal" autocomplete="off" aria-label="${t}, см" style="text-align:center;padding-inline:4px" value="${val(o[k])}"><div class="g2" style="gap:4px;margin-top:4px"><button class="ib" style="width:100%;border-radius:6px;background:var(--fill);font-size:22px;color:var(--ink)" data-a="omv" data-v="${k}" data-w="-1" aria-label="${t}: меньше">−</button><button class="ib" style="width:100%;border-radius:6px;background:var(--fill);font-size:22px;color:var(--ink)" data-a="omv" data-v="${k}" data-w="1" aria-label="${t}: больше">+</button></div></div>`).join('')}</div>
+  <div class="seg">${[0, 1, 2, 3].map(i => `<button data-a="owall" data-v="${i}" aria-pressed="${o.wall === i}">Стена ${i + 1}</button>`).join('')}</div>
+  <div class="seg"><button data-a="oat" data-v="0">Левый угол</button><button data-a="oat" data-v="1">По центру</button><button data-a="oat" data-v="2">Правый угол</button></div>${o.op || !['duct', 'part', 'glass', 'own'].includes(o.type) ? '' : '<button class="btn ln" data-a="turn">Повернуть на 90°</button>'}</section>`;
+const trayPanel = o => { const F = Plan.fallOf(o), q = o.drain; return `<div class="seg"><button data-a="fall" data-v="env" aria-pressed="${F.env}">Конверт</button><button data-a="fall" data-v="one" aria-pressed="${!F.env}">Один уклон</button></div><p class="mute sm">${F.env ? 'Четыре плоскости с уклоном к сливу, плитка режется по диагоналям.' : 'Плитка не режется по диагонали, весь поддон наклонён к сливу.'}</p>
+  ${F.far ? '<p class="note">Для одного уклона слив должен быть у края. Сдвиньте его или выберите конверт.</p>' : ''}
+  <div class="seg"><button data-a="dkind" data-v="point" aria-pressed="${q.kind === 'point'}">Трап</button><button data-a="dkind" data-v="line" aria-pressed="${q.kind === 'line'}">Лоток</button></div>
+  <div class="g2">${[['w', 'Ширина слива, см'], ['h', 'Глубина слива, см'], ['x', 'От левого края, см'], ['y', 'От стены, см']].map(([k, t]) => `<label class="f">${t}<input class="in num" id="dr-${k}" data-dr="${k}" inputmode="decimal" autocomplete="off" placeholder="по центру" value="${val(q[k])}"></label>`).join('')}</div>
+  <div class="chips" style="margin:0;padding:0;flex-wrap:wrap">${[['c', 'По центру'], ['back', 'Впритык к стене'], ['left', 'Слева 5 см'], ['right', 'Справа 5 см'], ['front', 'У входа 5 см']].map(([k, t]) => `<button class="chip o" data-a="dat" data-v="${k}">${t}</button>`).join('')}</div>
+  <label class="f">Уклон, %<input class="in num" id="dr-slope" data-dr="slope" inputmode="decimal" autocomplete="off" value="${val(o.slope)}"></label><p class="mute sm" id="pdrop"></p>`; };
+function vPlan() {
+  const m = R(), b = plan = Plan.build(m, cur);
+  if (!b.ok) return `${roomBar()}<section class="card st"><h2>Впишите размеры помещения</h2>${dimFields()}<p class="mute sm">После этого появится 3D-модель с сеткой плитки.</p></section>`;
+  if (!layOf()) sel = 'floor';
+  const l = layOf(), t = cur.tiles.find(x => x.id === l.tile), tabs = b.surfs.filter(s => !s.side), S = b.surfs.find(s => s.id === sel), tray = sel[0] === 'o' && m.plan.objects.find(o => o.id === sel.slice(2) && o.type === 'tray'), fx = !!S?.fixX, fy = !!S?.fixY;
+  return `${roomBar()}<section class="card pvb" id="pvb"><div class="row"><div class="seg" style="flex:1"><button data-a="flat" data-v="" aria-pressed="${!flat}">3D</button><button data-a="flat" data-v="1" aria-pressed="${flat}">Развёртка</button></div><button class="ib" data-a="shot" aria-label="Сохранить картинку">${ic('save')}</button><button class="ib" data-a="full" aria-label="На весь экран"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div class="pvw"><div class="pv${flat ? ' flat' : ''}" id="pv"></div><div class="zm${flat ? ' fl' : ''}">${[['1', '+', 'Приблизить'], ['-1', '−', 'Отдалить'], ['0', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>', 'Показать целиком']].map(([v, t, l]) => `<button class="ib" data-a="zm" data-v="${v}" aria-label="${l}">${t}</button>`).join('')}</div></div><div class="st" style="gap:8px"><div class="chips">${tabs.map(s => `<button class="chip" data-a="surf" data-v="${esc(s.id)}" aria-pressed="${s.id === sel}">${esc(s.name)}</button>`).join('')}</div><p class="hint">${flat ? tray ? 'Слив можно двигать пальцем. Стрелки показывают, куда течёт вода.' : 'Предметы, двери и окна можно двигать пальцем, двумя пальцами менять масштаб. Цифры на плитке: размер подрезки в см.' : 'Тяните предмет, дверь или окно пальцем, чтобы передвинуть. Мимо предмета: поворот комнаты. Двумя пальцами: масштаб.'}</p></div></section>
+  ${objPanel(actRef())}<div id="pwarn"></div>
+  <section class="card st"><div class="row sp"><h2>${esc(tabs.find(s => s.id === sel)?.name || 'Поверхность')}</h2>${sel[1] === ':' ? `<button class="lk" data-a="${sel[0] === 'z' ? 'zedit' : 'oedit'}" data-v="${esc(selId())}">Размеры и место</button>` : ''}</div>
+    <label class="f">Плитка<select class="in" id="lay-tile" data-lt="1">${tileOpts(l.tile)}</select></label>
+    ${t && tray ? trayPanel(tray) : ''}${!tray && (sel === 'floor' || sel[0] === 'w') ? `<label class="row" style="min-height:44px"><input type="checkbox" data-a="sync" id="psync" style="width:24px;height:24px;accent-color:var(--green)"${m.plan.sync ? ' checked' : ''}><span>Швы пола переходят на стены, ряды на стенах общие</span></label>` : ''}
+    ${t ? `<div id="pmatch"></div><div id="pedge"></div>${fx && fy ? '' : `<button class="btn go w" data-a="fit">${S?.sharedY ? 'Подобрать высоту рядов' : 'Подобрать без узких подрезок'}</button>`}
+    ${fx ? '' : `<div class="g3" style="gap:8px">${[['corner', 'От угла'], ['tile', 'Плитка в центре'], ['joint', 'Шов в центре']].map(([k, n]) => `<button class="btn ln" style="padding:8px 4px;font-size:14px;line-height:1.2" data-a="align" data-v="${k}">${n}</button>`).join('')}</div>`}
+    ${fx && fy ? '' : `<div class="${fx || fy ? '' : 'g2'}">${fx ? '' : stepper('ox', 'Сдвиг вбок, см', l.ox)}${fy ? '' : stepper('oy', S?.sharedY ? 'Сдвиг рядов вверх, см (на всех стенах)' : S?.wall ? 'Сдвиг вверх, см' : 'Сдвиг вглубь, см', S?.sharedY ? S.regions[0].lay.oy : l.oy)}</div>`}
+    ${S?.center ? '' : `<div class="seg">${[['grid', 'Шов в шов'], ['half', 'Сдвиг ½'], ['third', 'Сдвиг ⅓']].map(([k, n]) => `<button data-a="pat" data-v="${k}" aria-pressed="${l.pat === k}">${n}</button>`).join('')}</div>`}
+    ${t.w !== t.h ? `<div class="seg"><button data-a="rot" data-v="" aria-pressed="${!l.rot}">${tileSize(t)}</button><button data-a="rot" data-v="1" aria-pressed="${l.rot}">Повернуть: ${Plan.fmt(t.h)}×${Plan.fmt(t.w)}</button></div>` : ''}
+    ${sel[0] === 'w' ? `<label class="f">Плитка до высоты, см<input class="in num" id="lay-top" data-ln="top" inputmode="decimal" autocomplete="off" placeholder="до потолка" value="${val(l.top)}"></label><button class="btn ln" data-a="same">Сделать так на всех стенах</button>` : ''}` : ''}</section>
+  <section class="dark" id="pcount"></section>
+  <section class="card st"><h2>Плитка</h2>${cur.tiles.map(t => li('tedit', t.id, t.name, `${tileSize(t)} см, шов ${Plan.fmt(t.j)} мм`, swatch(t))).join('')}<button class="btn" data-a="tadd">+ Другая плитка</button><div class="g2">${nfld('reserve', 'Запас, %', cur.reserve)}${nfld('minCut', 'Узкая подрезка, меньше см', cur.minCut)}</div></section>
+  <section class="card st"><h2>Предметы</h2>${m.plan.objects.map(o => li('oedit', o.id, o.name, `${Plan.fmt(o.w)}×${Plan.fmt(o.d)}×${Plan.fmt(o.h)} см, ${WN(o.wall)}`)).join('')}<div class="chips" style="margin:0;padding:0;flex-wrap:wrap">${Object.entries(Plan.TYPES).map(([k, T]) => `<button class="chip o" data-a="onew" data-v="${k}">+ ${T[0]}</button>`).join('')}</div></section>
+  <section class="card st"><h2>Двери и окна</h2>${m.openings.map((o, i) => li('pedit', i, (o.y > 0 ? 'Окно ' : 'Проём ') + `${Plan.fmt((o.w || 0) * 100)}×${Plan.fmt((o.h || 0) * 100)} см`, WN(o.wall) + (o.n > 1 ? `, ${o.n} шт` : ''))).join('')}<div class="g2"><button class="btn ln" data-a="padd" data-v="door">+ Дверь</button><button class="btn ln" data-a="padd" data-v="win">+ Окно</button></div></section>
+  <section class="card st"><h2>Вставки другой плиткой</h2>${m.plan.zones.map(z => li('zedit', z.id, z.name, `${Plan.fmt(z.w)}×${Plan.fmt(z.h)} см, ${z.surf === 'floor' ? 'пол' : WN(+z.surf[1])}`)).join('') || '<p class="mute sm">Участок пола или стены с другой плиткой: мозаика, декор, душ без поддона.</p>'}<button class="btn" data-a="zadd">+ Вставка</button></section>
+  <section class="card st"><h2>Размеры помещения</h2>${dimFields()}${m.dimensions.mode === 'four' ? '<p class="mute sm">В 3D помещение прямоугольное: берутся длина и ширина отсюда.</p>' : ''}</section>${next('sum', 'Дальше: итог')}`;
+}
+function planDraw() {
+  if (!cur || step !== 'plan' || doc) return; const pv = $('#pv'); if (!pv) return;
+  const sh = $('#shp'); if (sh && G && Plan.GEN[G.obj.type]) { sh.innerHTML = shapeSvg(G.obj); polyBefore = Plan.polyOf(G.obj); }
+  const b = plan = Plan.build(R(), cur); if (!b.ok) return;
+  const s = b.surfs.find(x => x.id === sel) || b.surfs[0], g = s.regions.find(r => s.view || !r.zone);
+  const mt = $('#pmatch'); if (mt) mt.innerHTML = s.center ? `<div class="note" style="background:var(--leaf)">Шов посередине инсталляции${s.fixY ? ', ряды продолжают ряды стены' : ''}.</div>` : s.match ? (s.match.ok === s.match.all ? `<div class="note" style="background:var(--leaf)">Швы совпадают с полом: ${s.match.ok} из ${s.match.all}</div>` : `<div class="note">Швы совпадают с полом: ${s.match.ok} из ${s.match.all}. Чтобы совпали все, у пола и стен нужны одинаковые ширина плитки и шов.</div>`) : s.fixX && s.fixY ? `<div class="note" style="background:var(--leaf)">${s.gen ? 'Швы продолжают швы пола, ряды на высоте рядов стен.' : 'Швы продолжают швы стены.'}</div>` : '';
+  const dp = $('#pdrop'); if (dp && s.fall && g) { const n = g.pieces.filter(p => p.diag).length; dp.textContent = `Слив ниже края на ${Plan.fmt(s.fall.drop)} см.${n ? ` По диагонали режется плиток: ${n}.` : ''}`; }
+  if (flat) {
+    const vid = R().id + sel; if (vw.id !== vid) vw = { z: 1, x: 0, y: 0, id: vid };
+    let cv = $('#cv2'); if (!cv) { cv = document.createElement('canvas'); cv.id = 'cv2'; pv.replaceChildren(cv); drag2d(cv); }
+    d2 = Plan.draw2d(cv, s, pv.clientWidth || 340, $('#pvb').classList.contains('full') ? innerHeight - 190 : Math.min(innerHeight * .62, 620), Math.min(3, devicePixelRatio || 1), actObj, vw); d2.s = s;
+  } else load3d().then(T3 => {
+    if (flat || step !== 'plan' || !pv.isConnected) return;
+    const v = Plan.view3d(T3, id => { sel = b.surfs.some(x => x.id === id) ? id : sel; actObj = id[0] === 'o' ? id.slice(2) : id[0] === 'p' ? id : null; if (id[0] === 'p') sel = 'w' + R().openings[+id.slice(2)].wall; render(); }, (id, m) => { actObj = id; if (m.op) { const o = R().openings[m.op.i]; o.wall = m.wall; o.x = Plan.r1(Math.max(0, m.off - m.op.k * (m.w + 10))); o.y = m.elev; if (sel[0] === 'w') sel = 'w' + m.wall; touch(); return render(); } const o = R().plan.objects.find(x => x.id === id); sel = o.lay.tile || Plan.GEN[o.type] ? 'o:' + id : sel; touch(); render(); });
+    if (v.el.parentNode !== pv) pv.replaceChildren(v.el); v.update(b, sel, cur.id + R().id, actObj); v.size();
+  }).catch(() => { pv.innerHTML = '<p style="padding:20px">3D не запустилось на этом устройстве. Откройте «Развёртку», там та же раскладка.</p>'; });
+  if (moving) return;
+  // Края выбранной поверхности
+  const ed = $('#pedge'); if (ed && g) { const lim = [Math.min(cur.minCut, g.tw / 2), Math.min(cur.minCut, g.th / 2)], E = g.edges; ed.innerHTML = g.tooMany ? '<p class="note">Плитка слишком мелкая для расчёта по одной. Впишите размер листа мозаики, например 30×30.</p>' : `<div class="edg">${[['Слева', E.l, 0], ['Справа', E.r, 0], s.wall ? ['Снизу', E.b, 1] : ['Дальний', E.b, 1], s.wall ? ['Сверху', E.t, 1] : ['Ближний', E.t, 1]].map(([n, v, k]) => `<div class="${v < lim[k] - .01 ? 'x' : ''}">${n}<b>${isFinite(v) ? Plan.fmt(v) : '–'}</b></div>`).join('')}</div><p class="mute sm" style="margin-top:6px">Ширина крайней плитки в см</p>`; }
+  const bad = b.surfs.filter(x => !x.view && x.regions.some(r => r.narrow));
+  $('#pwarn').innerHTML = bad.length ? `<div class="note"><b>Узкие подрезки, меньше ${Plan.fmt(cur.minCut)} см:</b> ${bad.map(x => { const q = x.regions.flatMap(r => r.pieces.filter(p => p.nar)), mn = Math.min(...q.flatMap(p => [p.bw, p.bh])); return `${esc(x.name)} (${q.length} шт, от ${Plan.fmt(mn)} см)`; }).join(', ')}. На схеме они выделены красно-коричневым.<button class="btn dk w" data-a="fitall" style="margin-top:10px">Подобрать раскладку везде</button></div>` : '<div class="note" style="background:var(--leaf)">Узких подрезок нет</div>';
+  document.querySelectorAll('[data-a=surf]').forEach(e => e.classList.toggle('w', bad.some(x => x.id === e.dataset.v)));
+  const c = Plan.count(cur), n = cur.rooms.length;
+  $('#pcount').innerHTML = `<div class="row sp"><h2>Сколько плитки купить</h2>${n > 1 ? `<span class="pill">${n} ${plural(n, 'помещение', 'помещения', 'помещений')}</span>` : ''}</div>${c.map(x => `<div class="cnt"><div class="row">${swatch(x.tile)}<b>${esc(x.tile.name)}, ${tileSize(x.tile)}</b></div>${x.tooMany ? '<p>Слишком мелкая: впишите размер листа.</p>' : `<b class="big num">${big(nf(x.buy))} <i>шт</i></b><p>${x.boxes ? `Это ${x.boxes} ${plural(x.boxes, 'коробка', 'коробки', 'коробок')}. ` : ''}По раскладке нужно ${nf(x.total)}: целых ${nf(x.full)}, под подрезку ${nf(x.under)} (из них ${nf(x.cuts)} ${plural(x.cuts, 'кусок', 'куска', 'кусков')}). Сверху запас ${nf(cur.reserve)}%. Площадь плитки ${nf(x.area)} м².</p>`}</div>`).join('') || '<p class="sm">Выберите плитку хотя бы для одной поверхности.</p>'}`;
+}
+let t3p = null;
+const load3d = () => t3p ||= new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'three.min.js'; e.onload = () => ok(T3); e.onerror = () => { t3p = null; no(); }; document.head.append(e); });
+// Перетаскивание предметов на развёртке
+function drag2d(cv) {
+  let g = null, pz = null; const pts = new Map(), at = e => { const q = cv.getBoundingClientRect(); return [(e.clientX - q.left - d2.ox) / d2.k, (e.clientY - q.top - d2.oy) / d2.k]; };
+  const hit = e => { const [x, y] = at(e); return [...d2.boxes].reverse().find(b => { const m = b.op && d2.s.id === 'floor' ? 8 : 3; return x >= b.x - m && x <= b.x + b.w + m && y >= b.y - m && y <= b.y + b.h + m; }); };
+  const two = () => { const [a, b] = [...pts.values()]; return { d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  cv.style.touchAction = 'pan-x pan-y';
+  cv.addEventListener('touchstart', e => { if (e.touches.length > 1 || vw.z > 1 || hit(e.touches[0])) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('touchmove', e => { if (e.touches.length > 1 || g || pz) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoom2(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .004), e.clientX, e.clientY); }, { passive: false });
+  cv.addEventListener('pointerdown', e => {
+    if (e.isPrimary) { pts.clear(); pz = null; } pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) { if (g?.mv) { Object.assign(g.drain ? g.drain.drain : g.o, g.was); touch(); } g = null; moving = false; pz = { two: two() }; return; } if (pts.size > 2) return;
+    const h = hit(e); if (!h && vw.z > 1) { pz = { pan: true }; cv.setPointerCapture(e.pointerId); return; }
+    if (h?.id === 'drain') { const o = R().plan.objects.find(o => o.id === sel.slice(2)), F = Plan.drainOf(o); g = { drain: o, F, p: at(e), mv: false, was: { x: o.drain.x, y: o.drain.y } }; cv.setPointerCapture(e.pointerId); return; } if (sel[1] === ':') return; actObj = h?.id || null; if (h?.op) { const o = R().openings[h.op.i]; g = { op: h.op, o, s: d2.s, p: at(e), mv: false, was: { x: o.x, y: o.y } }; cv.setPointerCapture(e.pointerId); } else if (h) { const o = R().plan.objects.find(o => o.id === h.id), b = Plan.aabb(o, plan.D); g = { o, s: d2.s, p: at(e), off: b.u, dist: b.t, elev: o.elev, mv: false, was: { off: o.off, dist: o.dist, elev: o.elev } }; cv.setPointerCapture(e.pointerId); } planSoon(); });
+  cv.addEventListener('pointermove', e => {
+    const q = pts.get(e.pointerId); if (!q) return; const mx = e.clientX - q.x, my = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY;
+    if (pz?.two) { if (pts.size < 2) return; const n = two(), o = pz.two; vw.x += n.x - o.x; vw.y += n.y - o.y; zoom2(n.d / o.d, n.x, n.y); pz.two = n; return; }
+    if (pz?.pan) { vw.x += mx; vw.y += my; return planSoon(); }
+    if (!g) return; const [x, y] = at(e), dx = x - g.p[0], dy = y - g.p[1]; if (g.drain) { const o = g.drain, F = g.F, f = (v, mx) => { v = Math.max(0, Math.min(v, mx)); return Math.abs(v - mx / 2) < 2 ? null : v < 1 ? 0 : v > mx - 1 ? Plan.r1(mx) : Math.round(v); }; g.mv = moving = true; o.drain.x = f(F.x + dx, o.w - F.w); o.drain.y = f(F.y + dy, o.d - F.h); return touch(); }
+    if (g.op) { // проём едет вдоль своей стены, окно ещё и по высоте
+      if (!g.mv && Math.hypot(dx, dy) * d2.k < 5) return; g.mv = moving = true; const q = g.op, D = plan.D, mx = Plan.wallLen(D, q.wall) - q.w, sn = (v, m) => v < 3 ? 0 : v > m - 3 ? Plan.r1(Math.max(0, m)) : Math.round(v), a = g.s.id === 'floor' ? [dx, dy, -dx, -dy][q.wall] : dx;
+      g.o.x = Math.max(0, Plan.r1(sn(q.x + a, mx) - q.k * (q.w + 10))); if (q.win && g.s.id !== 'floor') g.o.y = Math.max(1, sn(q.y - dy, D.H - q.h)); return touch();
+    }
+    const { o, s } = g, D = plan.D; if (!g.mv && Math.hypot(dx, dy) * d2.k < 5) return; g.mv = moving = true;
+    const len = Plan.wallLen(D, o.wall), dep = o.wall % 2 ? D.L : D.W, sn = (v, mx) => { v = Math.max(0, Math.min(v, Math.max(0, mx))); return v < 3 ? 0 : v > mx - 3 ? Plan.r1(Math.max(0, mx)) : Math.round(v); };
+    let a, d; if (s.id === 'floor') [a, d] = [[dx, dy], [dy, -dx], [-dx, -dy], [-dy, dx]][o.wall];
+    else { const w = +s.id[1]; o.elev = sn(g.elev - dy, D.H - o.h); const k = (w - o.wall + 4) % 4; [a, d] = k === 0 ? [dx, 0] : k === 1 ? [0, dx] : k === 3 ? [0, -dx] : [-dx, 0]; }
+    o.off = sn(g.off + a, len - o.w); o.dist = sn(g.dist + d, dep - o.d); touch();
+  });
+  const up = e => { pts.delete(e.pointerId); if (pz) { if (!pts.size) pz = null; return; } const had = g; g = null; moving = false; if (had || actObj || sel[1] !== ':') render(); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+// Масштаб развёртки вокруг точки экрана
+function zoom2(f, cx, cy) {
+  const cv = $('#cv2'); if (!cv || !d2) return; const q = cv.getBoundingClientRect(), px = (cx ?? q.left + q.width / 2) - q.left, py = (cy ?? q.top + q.height / 2) - q.top, z = Math.max(1, Math.min(8, vw.z * f)), m = z / vw.z;
+  const base = { x: d2.ox - vw.x, y: d2.oy - vw.y }; vw.x = px - (px - d2.ox) * m - base.x; vw.y = py - (py - d2.oy) * m - base.y; vw.z = z; planDraw();
+}
+addEventListener('resize', () => cur && step === 'plan' && planSoon());
+
+// Окно с полями: правит объект сразу, раскладка обновляется на ходу
+function form(title, obj, fields, del, on) {
+  const s = $('#sheet'); G = { obj, on };
+  const F = ([k, label, type, opt]) => type === 'n' || type === 'm' || type === 'o' ? `<label class="f">${label}<input class="in num" id="g-${k}" data-gn="${k}"${type === 'm' ? ' data-m="1"' : ''}${type === 'o' ? ' data-o="1"' : ''} inputmode="decimal" autocomplete="off" placeholder="${opt || ''}" value="${val(type === 'm' && obj[k] != null ? Plan.r1(obj[k] * 100) : obj[k])}"></label>`
+    : type === 't' ? `<label class="f">${label}<input class="in" id="g-${k}" data-gt="${k}" value="${esc(obj[k])}" autocomplete="off"></label>`
+    : type === 'c' ? `<label class="f">${label}<input class="in" type="color" id="g-${k}" data-gt="${k}" value="${esc(obj[k])}"></label>`
+    : type === 'b' ? `<label class="row" style="min-height:44px"><input type="checkbox" id="g-${k}" data-gt="${k}" style="width:24px;height:24px;accent-color:var(--green)"${obj[k] ? ' checked' : ''}><span>${label}</span></label>`
+    : type === 'w' ? `<label class="f">${label}<select class="in" id="g-${k}" data-gt="${k}" data-i="1">${[0, 1, 2, 3].map(i => `<option value="${i}"${obj[k] === i ? ' selected' : ''}>Стена ${i + 1}</option>`).join('')}</select></label>`
+    : type === 's' ? `<label class="f">${label}<select class="in" id="g-${k}" data-gt="${k}">${opt.map(([v, t]) => `<option value="${v}"${obj[k] === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`
+    : type === 'tile' ? `<label class="f">${label}<select class="in" id="g-tile" data-gl="tile">${tileOpts(obj.lay.tile)}</select></label>` : opt;
+  s.innerHTML = `<div class="hd"><h2>${esc(title)}</h2><button class="ib" data-a="close" aria-label="Закрыть">${ic('x')}</button></div><div class="bd">${fields.map(f => Array.isArray(f[0]) ? `<div class="g${f.length}">${f.map(F).join('')}</div>` : F(f)).join('')}<button class="btn go w" data-a="close">Готово</button>${del ? `<button class="btn no w" data-a="${del[0]}" data-v="${esc(del[1])}">Удалить</button>` : ''}</div>`;
+  if (!s.open) s.showModal(); s.scrollTop = 0;
+}
+// Схема формы короба: сверху (стена наверху) или сбоку
+function shapeSvg(o) {
+  const { P, prof } = Plan.polyOf(o), W = Math.max(...P.map(p => p[0]), 1), K = Math.max(...P.map(p => p[1]), 1), k = Math.min(230 / W, 120 / K), w = Math.max(170, W * k + 40), x = v => (w - W * k) / 2 + v * k, y = v => prof ? 22 + (K - v) * k : 22 + v * k, h = K * k + 44;
+  return `<svg viewBox="0 0 ${w} ${h}" style="display:block;margin:0 auto;max-width:100%;height:${h}px" role="img" aria-label="Форма"><path d="M0 ${prof ? h - 22 : 22}H${w}" stroke="#765548" stroke-width="4"/><path d="M${P.map(p => x(p[0]) + ' ' + y(p[1])).join('L')}Z" fill="#A7B88A" stroke="#435a48" stroke-width="2"/>${o.shape === 'free' ? o.pts.map((p, i) => `<text x="${x(p[0])}" y="${y(p[1]) + (prof === (p[1] > K / 2) ? -6 : 15)}" font-size="13" font-weight="700" text-anchor="middle" fill="#2f221c">${i + 1}</text>`).join('') : ''}<text x="${w / 2}" y="${prof ? h - 5 : 13}" font-size="12" text-anchor="middle" fill="#6a5648">${prof ? 'пол' : 'стена, вид сверху'}</text></svg>`;
+}
+// Габариты своей формы берём из точек
+function syncFree(o) { if (o.shape !== 'free' || o.pts.length < 3) return; const W = Math.max(1, ...o.pts.map(p => p[0])), K = Math.max(1, ...o.pts.map(p => p[1])); if (!Plan.isProf(o)) { o.w = W; o.d = K; } else { o.h = K; Plan.profSide(o) ? o.d = W : o.w = W; } }
+function genForm(o) {
+  const S = o.shape, prof = Plan.isProf(o), free = S === 'free', notch = { L: ['Вырез по ширине, см', 'Вырез в глубину, см'], cut: ['Срез по ширине, см', 'Срез в глубину, см'], step: ['Ширина ступеньки, см', 'Высота ступеньки, см'], U: ['Ширина стоек, см', 'Высота перемычки, см'] }[S];
+  const dimF = free ? [prof ? [Plan.profSide(o) ? 'w' : 'd', 'Толщина, см', 'n'] : ['h', 'Высота, см', 'n']] : [[['w', o.type === 'part' ? 'Вдоль стены, см' : 'Ширина, см', 'n'], ['d', o.type === 'part' ? 'От стены, см' : 'Глубина, см', 'n'], ['h', 'Высота, см', 'n']]];
+  const pts = !free ? [] : [['axis', 'Какой контур рисуем', 's', [['plan', 'Вид сверху'], ['prof', 'Вид сбоку']]], ['', '', 'html', `<div class="st" style="gap:8px"><p class="sm mute">Точки по порядку обхода, в см: вправо и ${prof ? 'вверх от пола' : 'от стены'}.</p>${o.pts.map((p, i) => `<div class="row"><b style="width:22px">${i + 1}</b><input class="in num" style="margin:0" data-fp="${i}-0" id="fp-${i}-0" inputmode="decimal" aria-label="Точка ${i + 1}, вправо" value="${val(p[0])}"><input class="in num" style="margin:0" data-fp="${i}-1" id="fp-${i}-1" inputmode="decimal" aria-label="Точка ${i + 1}, ${prof ? 'вверх' : 'от стены'}" value="${val(p[1])}"><button type="button" class="ib" data-a="fpdel" data-v="${i}" aria-label="Удалить точку">${ic('x')}</button></div>`).join('')}<button type="button" class="btn ln" data-a="fpadd">+ Точка</button></div>`]];
+  form(o.name, o, [['name', 'Название', 't'], ['shape', 'Форма', 's', Object.entries(Plan.SHAPES)], ['', '', 'html', `<div id="shp">${shapeSvg(o)}</div>`], ...dimF, ...(notch ? [[['a', notch[0], 'n'], ['b', notch[1], 'n']]] : []), ...pts, ...(['L', 'cut', 'tri', 'step', 'free'].includes(S) ? [['flip', 'Отразить зеркально', 'b']] : []),
+    ['wall', 'У какой стены', 'w'], [['off', 'От левого угла, см', 'n'], ['dist', 'От стены, см', 'n'], ['elev', 'От пола, см', 'n']], ['tile', 'Облицовка плиткой', 'tile'], ['cut', 'Под предметом и за ним плитку не кладём', 'b'], ['color', 'Цвет без плитки', 'c']], ['odelp', o.id], k => {
+    if (k === 'shape') {
+      const was = polyBefore; if (o.shape === 'free') { o.axis = was.prof ? 'prof' : 'plan'; o.pts = was.P.map(p => p.map(Plan.r1)); o.flip = false; }
+      else { const q = Plan.polyOf({ ...o, a: null, b: null }); o.a = o.shape === 'U' ? Math.max(5, Math.round(q.W * .15)) : Math.round(q.W / 2); o.b = o.shape === 'U' ? Math.max(5, Math.round(q.K > 220 ? q.K - 200 : q.K * .2)) : Math.round(q.K / 2); }
+      genForm(o);
+    } else if (k === 'axis') { const K = o.axis === 'prof' ? o.h : o.d, M = Math.max(1, ...o.pts.map(p => p[1])), W = o.axis === 'prof' && Plan.profSide(o) ? o.d : o.w, N = Math.max(1, ...o.pts.map(p => p[0])); o.pts = o.pts.map(p => [Plan.r1(p[0] * W / N), Plan.r1(p[1] * K / M)]); syncFree(o); genForm(o); }
+    polyBefore = Plan.polyOf(o);
+  }); polyBefore = Plan.polyOf(o);
+}
+let polyBefore = null;
+function objForm(id) {
+  const o = R().plan.objects.find(x => x.id === id); if (!o) return; if (Plan.GEN[o.type]) return genForm(o);
+  form(o.name, o, [['name', 'Название', 't'], [['w', 'Ширина, см', 'n'], ['d', 'Глубина, см', 'n'], ['h', 'Высота, см', 'n']], ['wall', 'У какой стены', 'w'], [['off', 'От левого угла, см', 'n'], ['dist', 'От стены, см', 'n'], ['elev', 'От пола, см', 'n']],
+    ['tile', o.type === 'bath' ? 'Плитка на экране' : 'Облицовка плиткой', 'tile'], ['cut', 'Под предметом и за ним плитку не кладём', 'b'], ['color', 'Цвет', 'c']], ['odelp', id]);
+}
+function tileForm(id) {
+  const t = cur.tiles.find(x => x.id === id);
+  form('Плитка', t, [['name', 'Название', 't'], [['w', 'Ширина, см', 'n'], ['h', 'Высота, см', 'n']], [['j', 'Шов, мм', 'n'], ['box', 'Штук в коробке', 'o', 'не важно']], [['color', 'Цвет плитки', 'c'], ['grout', 'Цвет затирки', 'c']],
+    ['', '', 'html', `<div class="g2"><button class="btn ln" data-a="timg" data-v="${esc(id)}">${t.img ? 'Заменить фото' : 'Фото плитки'}</button>${t.img ? `<button class="btn no" data-a="timgx" data-v="${esc(id)}">Убрать фото</button>` : ''}</div>`]], cur.tiles.length > 1 ? ['tdel', id] : null);
+}
+const zoneForm = id => { const z = R().plan.zones.find(x => x.id === id); form('Вставка', z, [['name', 'Название', 't'], ['surf', 'Где', 's', [['floor', 'Пол'], ...[0, 1, 2, 3].map(i => ['w' + i, 'Стена ' + (i + 1)])]], ['tile', 'Плитка', 'tile'], [['w', 'Ширина, см', 'n'], ['h', 'Высота, см', 'n']], [['x', 'От левого края, см', 'n'], ['y', z.surf === 'floor' ? 'От стены 1, см' : 'От пола, см', 'n']]], ['zdel', id]); };
+const openForm = i => form('Проём', R().openings[i], [[['w', 'Ширина, см', 'm'], ['h', 'Высота, см', 'm'], ['n', 'Кол-во', 'n']], ['wall', 'В какой стене', 'w'], [['x', 'От левого угла, см', 'o', 'по центру'], ['y', 'От пола, см', 'n']]], ['pdel', i]);
+
+/* Расценки */
+function viewPrices() {
+  $('#head').innerHTML = `<div class="st" style="padding-top:6px"><h1>Мои расценки <span>${db.prices.length} ${plural(db.prices.length, 'услуга', 'услуги', 'услуг')}</span></h1><p class="mute">Новые цены попадут только в новые сметы. Сохранённые сметы не изменятся.</p><div class="g2"><button class="btn go" data-a="wnew">${ic('plus')}Услуга</button><button class="btn dk" data-a="catnew">${ic('plus')}Раздел</button></div></div>`;
+  $('#view').innerHTML = `<div class="prs">${db.cats.map(c => { const l = db.prices.filter(x => x.cats[0] === c.id); return `<section class="card sec"><div class="hd"><h2>${esc(c.name)}</h2><button class="ib" data-a="catedit" data-v="${esc(c.id)}" aria-label="Изменить раздел">${ic('pen')}</button></div>${l.map(x => `<div class="pr"><span class="nm">${esc(x.name)}${x.cats.length > 1 ? `<span class="sm mute" style="display:block;font-weight:500">Общая цена, также: ${x.cats.slice(1).map(k => esc(catBy(k).name.split('.')[0].toLowerCase())).join(', ')}</span>` : ''}</span><button class="ib" data-a="wedit" data-v="${esc(x.id)}" aria-label="Изменить услугу">${ic('pen')}</button>
+  <div class="v"><input class="in num${x.price == null ? ' bad' : ''}" id="pp-${esc(x.id)}" data-pp="${esc(x.id)}" inputmode="decimal" autocomplete="off" aria-label="Цена, ₽: ${esc(x.name)}" placeholder="укажите цену" value="${val(x.price)}"><select class="in" id="pu-${esc(x.id)}" data-pu="${esc(x.id)}" aria-label="Единица: ${esc(x.name)}">${units().map(u => `<option${u === x.unit ? ' selected' : ''}>${esc(u)}</option>`).join('')}<option value="+">Своя…</option></select></div></div>`).join('')}<button class="add" data-a="wnew" data-v="${esc(c.id)}">${ic('plus')}Добавить услугу</button></section>`; }).join('')}</div>
+  <button class="btn ln w" data-a="reset" style="margin-top:16px">Восстановить стандартные цены</button>`;
+}
+
+/* Настройки */
+function viewSettings() {
+  const s = db.settings, inp = (k, t, a = '') => `<label class="f">${t}<input class="in" id="s-${k}" data-s="${k}" value="${esc(typeof s[k] === 'number' ? val(s[k]) : s[k])}" ${a}></label>`;
+  $('#head').innerHTML = `<h1 style="padding-top:6px">Настройки <span>и копия данных</span></h1>`;
+  $('#view').innerHTML = `<div class="prs" style="margin-top:0"><section class="card st"><h2>Резервная копия</h2><p class="mute">Сметы хранятся только на этом устройстве. Раз в пару недель сохраняйте копию: по ней данные восстановятся и на другом телефоне.</p>
+  <p class="sm"><b>Последняя копия: ${s.lastBackup ? tRu(s.lastBackup) : 'ещё не было'}</b></p>
+  <button class="btn go" data-a="exp">Экспортировать мои сметы</button><button class="btn" data-a="imp">Импортировать сметы</button><div class="g2"><button class="btn ln" data-a="expp">Экспорт расценок</button><button class="btn ln" data-a="imp">Импорт расценок</button></div><p class="mute sm">Файлы договоров в копию не входят.</p></section>
+  <div class="st"><section class="card st"><h2>В смете для клиента</h2>${inp('master', 'Мастер', 'placeholder="Имя, как увидит клиент"')}${inp('phone', 'Телефон', 'type="tel"')}</section>
+  <section class="card st"><h2>Для новых смет</h2>${inp('depositPercent', 'Предоплата, %', 'inputmode="decimal"')}<div class="g2"><label class="f">Мелкий формат, %<input class="in" id="s-small" data-s="small" inputmode="decimal" value="${val(s.modPercent.small)}"></label><label class="f">Сложная геометрия, %<input class="in" id="s-geo" data-s="geo" inputmode="decimal" value="${val(s.modPercent.geo)}"></label></div></section></div></div>`;
+}
+
+/* ───────── Смета для клиента ───────── */
+const docRooms = () => cur.rooms.map(m => { const all = cur.items.filter(i => i.roomId === m.id && i.quantity > 0); return { name: cur.rooms.length > 1 ? m.name : '', total: r2(all.reduce((s, i) => s + i.total, 0)), groups: cats().map(c => ({ name: c.name, items: all.filter(i => i.category === c.id) })).filter(g => g.items.length) }; }).filter(m => m.groups.length);
+const docInfo = () => [['Заказчик', cur.clientName], ['Адрес', cur.clientAddress], ['Дата составления сметы', dRu(cur.date)], ['Мастер', [db.settings.master, db.settings.phone].filter(Boolean).join(', ')]].filter(x => x[1]);
+function viewDoc() {
+  $('#head').innerHTML = `<div class="row" ><button class="ib" data-a="undoc" aria-label="Назад к смете">${ic('back')}</button><span class="ttl">Смета для клиента</span></div>`;
+  $('#bar').innerHTML = `<div class="wrap${DEMO ? '' : ' two'}">${DEMO ? '<span class="sm mute">Печать и PDF работают в установленном приложении</span>' : `<button class="btn ln" style="flex:1" data-a="print">Печать</button><button class="btn go" style="flex:1.4" data-a="pdf">${ic('send')}Отправить PDF</button>`}</div>`;
+  const rooms = docRooms();
+  $('#view').innerHTML = `<div class="narrow"><article class="doc"><div class="cap row sp"><h1>Смета на работы</h1>${logo('lg')}</div>${docInfo().map(([k, v]) => `<p>${k}: <b style="overflow-wrap:anywhere">${esc(v)}</b></p>`).join('')}
+  <table><thead><tr><th>Работа</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr></thead><tbody>${rooms.map(m => (m.name ? `<tr class="rm"><td colspan="2">${esc(m.name)}</td><td colspan="2" class="num">${rub(m.total)}</td></tr>` : '') + m.groups.map(x => `<tr class="gr"><td colspan="4">${esc(x.name)}</td></tr>` + x.items.map(i => `<tr><td>${esc(i.name)}</td><td class="num">${nf(i.quantity, 3)}&nbsp;${esc(i.unit)}</td><td class="num">${rub(i.finalUnitPrice)}</td><td class="num">${rub(i.total)}</td></tr>`).join('')).join('')).join('')}</tbody></table>
+  <div class="fin"><div class="bg"><span>Итого</span><span class="num">${rub(cur.total)}</span></div><div><span>Предоплата ${nf(cur.depositPercent)}%</span><span class="num">${rub(cur.deposit)}</span></div><div><span>Остаток</span><span class="num">${rub(cur.rest)}</span></div></div></article></div>`;
+  document.fonts?.load('700 12px Manrope', 'Смета ₽1').catch(() => {});
+}
+// PDF собирается прямо в телефоне: страницы A4 рисуются на canvas и упаковываются в файл
+function pdfPages() {
+  const W = 595, H = 842, K = 3, pages = []; let c, y;
+  const font = (w, s) => { c.font = `${w} ${s}px Manrope, -apple-system, Arial, sans-serif`; };
+  const t = (s, x, yy, { w = 500, s: sz = 10.5, col = '#2f221c', al = 'left' } = {}) => { font(w, sz); c.fillStyle = col; c.textAlign = al; c.fillText(s, x, yy); };
+  const wrap = (s, max, w, sz) => { font(w, sz); const out = []; let l = ''; for (let word of s.split(/\s+/)) { while (c.measureText(word).width > max) { let n = word.length; while (n > 1 && c.measureText(word.slice(0, n)).width > max) n--; if (l) out.push(l); l = ''; out.push(word.slice(0, n)); word = word.slice(n); } const k = l ? l + ' ' + word : word; if (c.measureText(k).width > max) { out.push(l); l = word; } else l = k; } if (l) out.push(l); return out; };
+  const page = () => { const cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K; c = cv.getContext('2d'); c.scale(K, K); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); pages.push(cv); y = 48; };
+  const head = () => { const o = { w: 700, s: 9.5, col: '#6a5648', al: 'right' }; t('Работа', 40, y, { ...o, al: 'left' }); t('Кол-во', 370, y, o); t('Цена', 460, y, o); t('Сумма', 555, y, o); c.fillStyle = '#435a48'; c.fillRect(40, y + 7, 515, 1); y += 24; };
+  const need = h => { if (y + h > H - 48) { page(); head(); } };
+  page(); c.fillStyle = '#435a48'; c.fillRect(0, 0, W, 84); c.fillStyle = '#765548'; c.fillRect(0, 84, W, 5);
+  t('Смета на работы', 40, 53, { w: 800, s: 26, col: '#fff' });
+  c.save(); if (logoImg.complete && logoImg.naturalWidth) c.drawImage(logoImg, 487, 8, 68, 68); c.restore(); y = 116;
+  for (const [k, v] of docInfo()) { t(k, 40, y, { col: '#6a5648' }); for (const l of wrap(v, 370, 700, 11)) { t(l, 185, y, { w: 700, s: 11 }); y += 16; } y += 2; }
+  y += 16; head();
+  for (const m of docRooms()) {
+   if (m.name) { need(80); y += 6; t(m.name.length > 50 ? m.name.slice(0, 49) + '…' : m.name, 40, y + 4, { w: 800, s: 14 }); t(rub(m.total), 555, y + 4, { w: 800, s: 14, al: 'right' }); y += 24; }
+   for (const g of m.groups) {
+    need(56); t(g.name, 40, y + 4, { w: 800, s: 11.5, col: '#4a674f' }); y += 22;
+    for (const i of g.items) {
+      const ls = wrap(i.name, 255, 500, 10.5), h = ls.length * 14 + 8; need(h);
+      ls.forEach((l, n) => t(l, 40, y + n * 14));
+      t(`${nf(i.quantity, 3)} ${i.unit}`, 370, y, { al: 'right' }); t(rub(i.finalUnitPrice), 460, y, { al: 'right' }); t(rub(i.total), 555, y, { al: 'right', w: 700 });
+      c.fillStyle = '#e4d5b4'; c.fillRect(40, y + h - 14, 515, .6); y += h + 2;
+    }
+    y += 6;
+   }
+  }
+  if (y + 100 > H - 40) page();
+  c.fillStyle = '#dfe5cb'; c.fillRect(40, y, 515, 88);
+  t('Итого', 56, y + 30, { w: 800, s: 18 }); t(rub(cur.total), 539, y + 30, { w: 800, s: 18, al: 'right' });
+  t(`Предоплата ${nf(cur.depositPercent)}%`, 56, y + 53, { w: 700, s: 11.5 }); t(rub(cur.deposit), 539, y + 53, { w: 700, s: 11.5, al: 'right' });
+  t('Остаток', 56, y + 72, { w: 700, s: 11.5 }); t(rub(cur.rest), 539, y + 72, { w: 700, s: 11.5, al: 'right' });
+  return pages;
+}
+function makePdf() {
+  const enc = new TextEncoder(), parts = [], off = []; let len = 0;
+  const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, f) => { off[n] = len; put(n + ' 0 obj\n'); f(); put('\nendobj\n'); };
+  const pg = pdfPages().map(cv => { const s = atob(cv.toDataURL('image/jpeg', .9).split(',')[1]), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return { b, w: cv.width, h: cv.height }; });
+  put('%PDF-1.4\n');
+  obj(1, () => put('<</Type/Catalog/Pages 2 0 R>>'));
+  obj(2, () => put(`<</Type/Pages/Count ${pg.length}/Kids[${pg.map((_, i) => 3 + i * 3 + ' 0 R').join(' ')}]>>`));
+  pg.forEach((p, i) => {
+    const n = 3 + i * 3, s = 'q 595 0 0 842 0 0 cm /I Do Q';
+    obj(n, () => put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${n + 2} 0 R>>>>/Contents ${n + 1} 0 R>>`));
+    obj(n + 1, () => put(`<</Length ${s.length}>>stream\n${s}\nendstream`));
+    obj(n + 2, () => { put(`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.b.length}>>stream\n`); put(p.b); put('\nendstream'); });
+  });
+  const at = len, cnt = off.length;
+  put(`xref\n0 ${cnt}\n0000000000 65535 f \n${off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${cnt}/Root 1 0 R>>\nstartxref\n${at}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+// На телефоне открывает «Поделиться», на компьютере скачивает. true = файл отдан
+async function give(blob, name) {
+  const f = new File([blob], name, { type: blob.type });
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) {
+    try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
+}
+const fname = s => s.replace(/[^\p{L}\p{N} ._-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+
+/* ───────── Диалоги, импорт ───────── */
+let askEnd = null;
+const ask = (title, text, btns) => new Promise(ok => {
+  const d = $('#ask'); askEnd = v => { askEnd = null; d.close(); ok(v); };
+  d.innerHTML = `<div class="bd" style="padding-top:22px"><h2>${esc(title)}</h2>${text ? `<p class="mute">${esc(text)}</p>` : ''}${btns.map(([v, t, c]) => `<button class="btn w ${c || ''}" data-a="ans" data-v="${v}">${esc(t)}</button>`).join('')}</div>`;
+  d.showModal();
+});
+$('#sheet').addEventListener('close', () => { if (G) { G = null; render(); } });
+$('#ask').addEventListener('cancel', e => { e.preventDefault(); askEnd?.(''); });
+const sure = (t, x, y = 'Удалить') => ask(t, x, [['y', y, 'no'], ['', 'Отмена', 'ln']]).then(v => v === 'y');
+let onFile; const pickFile = (accept, fn) => { const f = $('#file'); f.accept = accept; f.value = ''; onFile = fn; f.click(); };
+$('#file').onchange = e => e.target.files[0] && onFile(e.target.files[0]);
+
+async function importFile(f) {
+  let d; try { d = JSON.parse(await f.text()); } catch { return toast('Не получилось прочитать файл. Нужен JSON, сохранённый этим приложением.'); }
+  if (d?.app !== 'smeta-plitochnika') return toast('Это не копия из «Сметы плиточника».');
+  const pr = Array.isArray(d.projects) ? d.projects.map(cleanProject) : [], hasP = Array.isArray(d.prices);
+  const v = await ask('Загрузить данные из файла?', `${pr.length ? `Смет в файле: ${pr.length}. Они добавятся к вашим; если смета уже есть, останется более свежая. ` : ''}${hasP ? `Расценок в файле: ${d.prices.length}.` : ''}`,
+    [...(hasP ? [['all', pr.length ? 'Загрузить сметы и заменить расценки' : 'Заменить мои расценки', 'go']] : []), ...(pr.length ? [['pr', 'Загрузить только сметы', hasP ? '' : 'go']] : []), ['', 'Отмена', 'ln']]);
+  if (!v) return;
+  const before = clone(db); let n = 0;
+  for (const p of pr) { p.contract = null; const i = db.projects.findIndex(x => x.id === p.id); if (i < 0) { db.projects.push(p); n++; } else if (p.updatedAt > db.projects[i].updatedAt) { p.contract = db.projects[i].contract; db.projects[i] = p; n++; } }
+  if (v === 'all') { if (Array.isArray(d.cats)) for (const c of cleanCats(d.cats)) if (!db.cats.some(x => x.id === c.id)) db.cats.push(c); db.prices = d.prices.map(cleanPrice(db.cats)); if (d.settings) db.settings = { ...cleanSet(d.settings), lastBackup: db.settings.lastBackup }; }
+  if (!saveDb()) { db = before; return; }
+  render(); toast(pr.length ? `Загружено смет: ${n}` : 'Расценки загружены');
+}
+function sample() {
+  const p = newProject(), m = p.rooms[0]; p.clientName = 'Пример: Иван Иванов'; p.clientAddress = 'ул. Садовая, 12, кв. 8'; m.name = 'Ванная';
+  m.dimensions = { mode: 'box', length: 2, width: 1.8, height: 2.7, walls: [null, null, null, null] }; m.openings = [{ w: .8, h: 2, n: 1, wall: 2, x: 60, y: 0 }];
+  for (const [id, cat, n] of [['hydro', 'floor_prep'], ['tile_floor', 'floor_fin'], ['grout', 'floor_fin'], ['primer', 'wall_fin'], ['tile_wall', 'wall_fin'], ['holes', 'wall_fin', 6], ['cut45', 'wall_fin', 4], ['outer', 'wall_fin', 4], ['bath', 'plumb', 1], ['screen', 'plumb', 1]]) {
+    const [, name, unit, price, , mod] = DEF.find(x => x[0] === id); if (!p.cats.some(c => c.id === cat)) p.cats.push(clone(DEFCATS.find(c => c.id === cat)));
+    const it = makeItem({ id, name, unit, price, mod: !!mod }, cat, m, n); if (!n) it.src = DEFCATS.find(c => c.id === cat).src; p.items.push(it);
+  }
+  p.tiles[0].name = 'Основная'; p.tiles.push(newTile({ name: 'Акцент', w: 20, h: 60, j: 1, color: '#A7B88A', grout: '#f2ead6' }));
+  const O = (type, o) => m.plan.objects.push(makeObj(type, o)), a = p.tiles[1].id;
+  O('bath', { off: 0, wall: 0, lay: Plan.newLay(a) }); O('box', { wall: 1, off: 78, w: 102, lay: Plan.newLay(a) }); O('wc', { wall: 1, off: 111, dist: 20 }); O('sink', { wall: 3, off: 20 }); O('mirror', { wall: 3, off: 20 }); Plan.fitAll(m, p);
+  db.projects.push(recalc(p)); saveDb();
+}
+
+/* ───────── Действия ───────── */
+const proj = id => db.projects.find(p => p.id === id), item = id => cur.items.find(i => i.id === id);
+const delItem = async it => { if (!await sure('Удалить работу из сметы?', it.name)) return false; cur.items = cur.items.filter(i => i !== it); touch(); render(); return true; };
+const A = {
+  tab(v) { tab = v; render(); scrollTo(0, 0); },
+  newkit() { const p = newProject(); for (const [id, cat] of KIT) { const x = p.prices.find(z => z.id === id); if (x) p.items.push(makeItem(x, cat, p.rooms[0])); } open(p, 'obj', true); touch(); toast('Работы для санузла уже добавлены. Впишите заказчика и размеры.'); },
+  new() { open(newProject(), 'obj', true); },
+  sample() { sample(); render(); },
+  open(v) { open(proj(v), 'sum'); }, edit(v) { open(proj(v), 'obj'); },
+  client(v) { open(proj(v), 'sum'); doc = true; render(); },
+  fstage(v) { fStage = v; render(); },
+  async dup(v) {
+    const p = clone(proj(v)); Object.assign(p, { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), date: today(), clientName: p.clientName + ' (копия)', contract: null, stage: db.settings.stages[0] });
+    p.items.forEach(i => i.id = uid());
+    const diff = p.items.some(i => !i.customPrice && db.prices.some(x => x.id === i.priceId && x.price != null && x.price !== i.basePrice));
+    if (diff && await ask('Какие цены взять в копию?', 'С момента создания сметы ваши расценки изменились.', [['new', 'Текущие расценки', 'go'], ['old', 'Цены из старой сметы', 'ln']]) === 'new') reprice(p);
+    else if (!diff) p.prices = clone(db.prices);
+    db.projects.push(recalc(p)); if (!saveDb()) { db.projects.pop(); return; } open(p, 'obj'); toast('Копия создана. Измените заказчика и адрес.');
+  },
+  async delp(v) { const p = proj(v); if (!await sure('Удалить объект?', `${p.clientName}, ${rub(p.total)}. Вернуть смету не получится.`)) return; db.projects = db.projects.filter(x => x !== p); saveDb(); if (p.contract) files('readwrite', s => s.delete(p.id)).catch(() => {}); if (!db.projects.some(x => x.stage === fStage)) fStage = ''; render(); toast('Объект удалён'); },
+  async back() {
+    if (!dirty) return closeEditor();
+    const v = await ask('Сохранить изменения?', '', [['y', 'Сохранить', 'go'], ['n', 'Не сохранять', 'no'], ['', 'Продолжить редактирование', 'ln']]);
+    if (v === 'y') { if (save()) closeEditor(); } else if (v === 'n') closeEditor();
+  },
+  step(v) { step = v; if (dirty) writeDraft(); render(); scrollTo(0, 0); },
+  save() { if (save()) render(); },
+  mode(v) { const d = R().dimensions; d.mode = v; if (v === 'four' && d.walls.every(w => w == null)) d.walls = [d.length, d.width, d.length, d.width]; touch(); render(); },
+  man(v) { const k = v + 'Manual', m = R(); if (m[k] == null) { m[k] = m[v + 'Auto']; touch(); render(); const e = document.getElementById(`rooms-${ri}-${k}`); e.focus(); e.select(); } else { m[k] = null; touch(); render(); } },
+  oadd(v) { R().openings.push({ ...(v ? { w: .8, h: 2 } : { w: null, h: null }), n: 1, wall: 2, x: null, y: 0 }); touch(); render(); },
+  odel(v) { actObj = null; R().openings.splice(+v, 1); touch(); render(); },
+  room(v) { ri = +v; sel = 'floor'; actObj = null; render(); },
+  radd() { cur.rooms.push(cleanRoom({ name: 'Помещение ' + (cur.rooms.length + 1), dimensions: { height: R().dimensions.height } }, cur.tiles.map(t => t.id))); ri = cur.rooms.length - 1; step = 'size'; sel = 'floor'; touch(); render(); scrollTo(0, 0); toast('Помещение добавлено. Впишите название и размеры.'); },
+  rdup() { const o = R(), n = clone(o); n.id = uid(); n.name = o.name + ' (копия)'; cur.items.push(...mine().map(i => ({ ...clone(i), id: uid(), roomId: n.id }))); cur.rooms.push(n); ri = cur.rooms.length - 1; touch(); render(); scrollTo(0, 0); toast('Скопированы размеры, работы и раскладка'); },
+  async rdel() { const m = R(); if (!await sure('Удалить помещение?', `${m.name}. Его работы и раскладка тоже удалятся.`)) return; cur.items = cur.items.filter(i => i.roomId !== m.id); cur.rooms.splice(ri, 1); ri = 0; sel = 'floor'; touch(); render(); scrollTo(0, 0); },
+  kit() { for (const [id, cat] of KIT) { const x = cur.prices.find(p => p.id === id); if (x) cur.items.push(makeItem(x, cat, R())); } touch(); render(); },
+  pick(v) { pickSheet(v); },
+  async pk(v, cat) {
+    const has = mine().find(i => i.priceId === v && i.category === cat);
+    if (has) { if (await delItem(has)) pickSheet(cat); return; }
+    const x = cur.prices.find(p => p.id === v) || (() => { const n = clone(db.prices.find(p => p.id === v)); cur.prices.push(n); return n; })();
+    const other = /^tray_[sl]$/.test(v) && mine().find(i => /^tray_[sl]$/.test(i.priceId));
+    if (other) setTray(other, v); else cur.items.push(makeItem(x, cat, R()));
+    touch(); render(); pickSheet(cat);
+  },
+  tray(v, w) { setTray(item(v), w); touch(); render(); },
+  own(v) { workForm({ cat: v, own: true }); },
+  idel(v) { delItem(item(v)); },
+  mod(v, w) { const i = item(v); i.modifiers[w] = !i.modifiers[w]; touch(); render(); },
+  src(v, w) { const i = item(v); i.src = i.src === w ? null : w; touch(); },
+  async reprice() { if (await ask('Обновить цены?', 'Цены в этой смете заменятся на текущие из «Моих расценок». Цены, которые вы вписали вручную, останутся.', [['y', 'Обновить', 'go'], ['', 'Отмена', 'ln']]) !== 'y') return; reprice(cur); touch(); render(); toast('Цены обновлены'); },
+  doc() { if (!docRooms().length) return toast('Добавьте хотя бы одну работу с количеством'); doc = true; render(); scrollTo(0, 0); },
+  undoc() { doc = false; step = 'sum'; render(); scrollTo(0, 0); },
+  print() { const t = document.title; document.title = fname('Смета ' + cur.clientName); window.print(); setTimeout(() => document.title = t, 1000); },
+  async pdf() { await give(makePdf(), fname('Смета ' + cur.clientName) + '.pdf'); },
+  close() { $('#sheet').close(); },
+  flat(v) { flat = !!v; render(); }, surf(v) { sel = v; actObj = 'of'.includes(v[0]) && v[1] === ':' ? v.split(':')[1] : null; render(); },
+  zm(v) { if (flat) { if (v === '0') { vw = { ...vw, z: 1, x: 0, y: 0 }; planDraw(); } else zoom2(v === '1' ? 1.4 : 1 / 1.4); } else if (window.T3) { const V = Plan.view3d(); v === '0' ? V.reset() : V.zoom(v === '1' ? 1 / 1.25 : 1.25); } },
+  full() { $('#pvb').classList.toggle('full'); planDraw(); },
+  async shot() { if (DEMO) return toast('Картинка сохраняется в установленном приложении'); const cv = $('#pv canvas'); if (!cv) return; const a = atob(cv.toDataURL('image/png').split(',')[1]), u = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) u[i] = a.charCodeAt(i); await give(new Blob([u], { type: 'image/png' }), fname(`Раскладка ${R().name} ${flat ? plan.surfs.find(s => s.id === sel).name : '3D'}`) + '.png'); },
+  fit() { const nar = () => Plan.build(R(), cur).surfs.reduce((a, x) => a + (x.id === sel || sel === 'floor' && R().plan.sync && x.id[0] === 'w' ? x.regions.reduce((q, r) => q + r.narrow, 0) : 0), 0); Plan.fitSurf(R(), cur, sel); touch(); render(); const q = nar(); toast(q ? `Лучший вариант, но узких подрезок осталось: ${q}. Попробуйте другой размер плитки или поворот.` : 'Готово: узких подрезок нет'); },
+  sync() { const P = R().plan; P.sync = !P.sync; if (!P.sync) for (const s of plan.surfs) if (s.id[0] === 'w' && s.regions[0]) Object.assign(P.lays[s.id], { ox: Plan.r1(s.regions[0].lay.ox), oy: s.regions[0].lay.oy }); touch(); render(); },
+  fall(v) { R().plan.objects.find(o => o.id === sel.slice(2)).fall = v; touch(); render(); },
+  dkind(v) { const o = R().plan.objects.find(o => o.id === sel.slice(2)); o.drain = v === 'line' ? { kind: v, w: Math.max(20, o.w - 20), h: 7, x: null, y: 2 } : { kind: v, w: 10, h: 10, x: null, y: null }; if (v === 'line') o.fall = 'one'; touch(); render(); },
+  dat(v) { const o = R().plan.objects.find(o => o.id === sel.slice(2)), q = o.drain, F = Plan.drainOf(o); if (v === 'c') q.x = q.y = null; if (v === 'back') q.y = 1; if (v === 'front') q.y = Plan.r1(Math.max(0, o.d - F.h - 5)); if (v === 'left') q.x = 5; if (v === 'right') q.x = Plan.r1(Math.max(0, o.w - F.w - 5)); touch(); render(); },
+  omv(v, w) { const o = actRef(), D = plan.D, mx = { off: Plan.wallLen(D, o.wall) - o.w, dist: (o.wall % 2 ? D.L : D.W) - o.d, elev: D.H - o.h }[v], n = Plan.r1(Math.max(0, Math.min(o[v] + +w, Math.max(0, mx)))); putRef(o, v, n); $('#om-' + v).value = val(n); touch(); },
+  owall(v) { const o = actRef(), n = Math.max(0, Math.min(o.off, Plan.wallLen(plan.D, +v) - o.w)); putRef(o, 'off', n); putRef(o, 'wall', +v); if (o.op) { if (sel[0] === 'w') sel = 'w' + v; } else o.dist = 0; touch(); render(); },
+  turn() { const o = actRef(); [o.w, o.d] = [o.d, o.w]; touch(); render(); },
+  oat(v) { const o = actRef(), mx = Math.max(0, Plan.wallLen(plan.D, o.wall) - o.w); putRef(o, 'off', Plan.r1(mx * v / 2)); touch(); render(); },
+  fitall() { const nar = () => Plan.build(R(), cur).surfs.reduce((s, x) => s + (x.view ? 0 : x.regions.reduce((a, r) => a + r.narrow, 0)), 0), was = nar(); Plan.fitAll(R(), cur); touch(); render(); const q = nar(); toast(q ? `Узких подрезок было ${was}, осталось ${q}. Попробуйте другой размер плитки, поворот или сдвиньте предмет.` : 'Готово: узких подрезок нет'); },
+  align(v) { const s = plan.surfs.find(x => x.id === sel), l = layOf(); Object.assign(l, Plan.align(s.rect, cur.tiles.find(x => x.id === l.tile), l, v)); touch(); render(); },
+  nudge(v, w) { const f = $('#lay-' + v), n = Plan.r1((parse(f.value) || 0) * (/^[-−]/.test(f.value) ? -1 : 1) + +w); setLay(v, n); f.value = val(n); touch(); },
+  pat(v) { layOf().pat = v; touch(); render(); }, rot(v) { layOf().rot = !!v; touch(); render(); },
+  same() { const P = R().plan, l = P.lays[sel]; for (const k of Plan.SURF) if (k !== sel) P.lays[k] = clone(l); touch(); render(); toast('Плитка и ряды теперь одинаковые на всех стенах'); },
+  tedit(v) { tileForm(v); }, tadd() { const t = newTile({ name: 'Плитка ' + (cur.tiles.length + 1), w: 20, h: 60, j: 2, color: ['#9fb8a6', '#c8a98a', '#8fa3ad', '#e9e4da'][cur.tiles.length % 4] }); cur.tiles.push(t); touch(); tileForm(t.id); },
+  async tdel(v) { if (!await sure('Удалить плитку?', 'Поверхности с ней перейдут на первую плитку в списке.')) return; cur.tiles = cur.tiles.filter(t => t.id !== v); const d = cur.tiles[0].id; for (const m of cur.rooms) for (const l of [...Object.values(m.plan.lays), ...m.plan.objects.map(o => o.lay), ...m.plan.zones.map(z => z.lay)]) if (l.tile === v) l.tile = d; touch(); $('#sheet').close(); },
+  timg(v) { pickFile('image/*', async f => { const t = cur.tiles.find(x => x.id === v), u = URL.createObjectURL(f), i = new Image(); i.onload = () => { const k = Math.min(1, 320 / Math.max(i.width, i.height)), c = document.createElement('canvas'), a = t.w / t.h; let sw = i.width, sh = i.height; if (sw / sh > a) sw = sh * a; else sh = sw / a; c.width = Math.max(1, sw * k); c.height = Math.max(1, sh * k); c.getContext('2d').drawImage(i, (i.width - sw) / 2, (i.height - sh) / 2, sw, sh, 0, 0, c.width, c.height); t.img = c.toDataURL('image/jpeg', .72); URL.revokeObjectURL(u); touch(); tileForm(v); }; i.onerror = () => toast('Не удалось открыть фото'); i.src = u; }); },
+  timgx(v) { cur.tiles.find(x => x.id === v).img = null; touch(); tileForm(v); },
+  oedit(v) { objForm(v); },
+  onew(v) {
+    const P = R().plan, D = plan.D, o = makeObj(v), box = P.objects.find(x => x.type === 'box'), wash = P.objects.find(x => x.type === 'wash');
+    if (Plan.TYPES[v][6]) o.lay.tile = cur.tiles[0].id;
+    if (Plan.GEN[v]) { o.h = D.H; o.d = Math.min(o.d, Math.round((D.W < D.L ? D.W : D.L) * .6)); }
+    if (v === 'wc' && box) Object.assign(o, { wall: box.wall, off: Plan.r1(box.off + Math.max(0, box.w - o.w) / 2), dist: box.d });
+    else if (v === 'dry' && wash && wash.elev + wash.h + o.h <= D.H) Object.assign(o, { wall: wash.wall, off: wash.off, dist: wash.dist, elev: wash.elev + wash.h });
+    else { // первое свободное место вдоль стен
+      const hitB = (a, b) => a.x0 < b.x1 - .1 && a.x1 > b.x0 + .1 && a.z0 < b.z1 - .1 && a.z1 > b.z0 + .1 && a.y0 < b.y1 - .1 && a.y1 > b.y0 + .1, taken = P.objects.map(x => Plan.aabb(x, D)); let ok = false;
+      for (let w = 0; w < 4 && !ok; w++) for (let u = 0; u + o.w <= Plan.wallLen(D, w) + .1 && !ok; u += 5) { const b = Plan.aabb({ ...o, wall: w, off: u }, D), door = plan.ops.some(q => q.wall === w && !(q.x >= u + o.w || q.x + q.w <= u) && q.y < o.elev + o.h); if (!door && !taken.some(t => hitB(b, t))) { o.wall = w; o.off = u; ok = true; } }
+      if (!ok) toast('Свободного места у стен нет. Предмет поставлен в угол, подвиньте его или уменьшите.');
+    }
+    P.objects.push(o); actObj = o.id; if (o.lay.tile || Plan.GEN[v]) sel = 'o:' + o.id; touch(); if (o.type === 'box' || o.type === 'tray') Plan.fitSurf(R(), cur, 'o:' + o.id); objForm(o.id);
+  },
+  fpadd() { const o = G.obj, a = o.pts.at(-1), b = o.pts[0]; o.pts.push([Plan.r1((a[0] + b[0]) / 2), Plan.r1((a[1] + b[1]) / 2)]); touch(); genForm(o); },
+  fpdel(v) { const o = G.obj; if (o.pts.length < 4) return toast('Нужно не меньше трёх точек'); o.pts.splice(+v, 1); syncFree(o); touch(); genForm(o); },
+  odelp(v) { const P = R().plan; if (actObj === v) actObj = null; P.objects = P.objects.filter(o => o.id !== v); if (selId() === v) sel = 'floor'; touch(); $('#sheet').close(); },
+  pedit(v) { openForm(+v); }, padd(v) { R().openings.push(v === 'door' ? { w: .8, h: 2, n: 1, wall: 2, x: null, y: 0 } : { w: .6, h: .6, n: 1, wall: 1, x: null, y: 150 }); touch(); openForm(R().openings.length - 1); }, pdel(v) { R().openings.splice(+v, 1); actObj = null; touch(); $('#sheet').close(); },
+  zedit(v) { zoneForm(v); }, zadd() { const z = { id: uid(), name: 'Вставка ' + (R().plan.zones.length + 1), surf: /^(floor|w\d)$/.test(sel) ? sel : 'floor', x: 0, y: 0, w: 90, h: 90, lay: Plan.newLay(cur.tiles.at(-1).id) }; R().plan.zones.push(z); touch(); zoneForm(z.id); }, zdel(v) { const P = R().plan; P.zones = P.zones.filter(z => z.id !== v); if (sel === 'z:' + v) sel = 'floor'; touch(); $('#sheet').close(); },
+
+  ans(v) { askEnd?.(v); },
+  unit(v, w, b) { $('#w-unit').value = v; $('#w-unit').classList.remove('bad'); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
+  wnew(v) { workForm({ cat: v }); },
+  catnew() { catForm(); }, catedit(v) { catForm(db.cats.find(c => c.id === v)); },
+  async catdel(v) {
+    const c = db.cats.find(x => x.id === v), only = db.prices.filter(x => x.cats.length === 1 && x.cats[0] === v);
+    if (!await sure('Удалить раздел?', `${c.name}.${only.length ? ` Вместе с ним удалятся его услуги: ${only.length}.` : ''} В сохранённых сметах всё останется.`)) return;
+    db.prices = db.prices.filter(x => !only.includes(x)); db.prices.forEach(x => x.cats = x.cats.filter(k => k !== v)); db.cats = db.cats.filter(x => x !== c); saveDb(); $('#sheet').close(); render();
+  }, wedit(v) { workForm({ item: db.prices.find(x => x.id === v) }); },
+  async wdel(v) { const x = db.prices.find(p => p.id === v); if (!await sure('Удалить работу из расценок?', `${x.name}. В сохранённых сметах она останется.`)) return; db.prices = db.prices.filter(p => p !== x); saveDb(); $('#sheet').close(); render(); },
+  async reset() { if (!await sure('Восстановить стандартные цены?', 'Стандартные работы вернутся к исходным ценам и единицам. Работы, которые вы добавили сами, останутся.', 'Восстановить')) return; const d = defPrices(), ids = new Set(d.map(x => x.id)); for (const c of DEFCATS) if (!db.cats.some(x => x.id === c.id)) db.cats.push(clone(c)); db.prices = [...d, ...db.prices.filter(x => !ids.has(x.id))]; saveDb(); render(); toast('Стандартные цены восстановлены'); },
+  async exp() { if (DEMO) return toast('Копия сохраняется в установленном приложении'); const at = Date.now(); if (await give(new Blob([JSON.stringify({ app: 'smeta-plitochnika', ...db }, null, 1)], { type: 'application/json' }), `smeta-kopiya-${today()}.json`)) { db.settings.lastBackup = at; saveDb(); render(); } },
+  async expp() { if (DEMO) return toast('Копия сохраняется в установленном приложении'); await give(new Blob([JSON.stringify({ app: 'smeta-plitochnika', cats: db.cats, prices: db.prices }, null, 1)], { type: 'application/json' }), `rascenki-${today()}.json`); },
+  imp() { pickFile('.json,application/json', importFile); },
+  cadd() { pickFile('', async f => { try { await files('readwrite', s => s.put(f, cur.id)); cur.contract = { name: f.name }; touch(); render(); } catch { toast('Не удалось сохранить файл на устройстве'); } }); },
+  async copen() { try { const f = await files('readonly', s => s.get(cur.id)); if (!f) return toast('Файла нет на этом устройстве'); const w = matchMedia('(pointer:coarse)').matches ? null : window.open(URL.createObjectURL(f)); if (!w) await give(f, cur.contract.name); } catch { toast('Не удалось открыть файл'); } },
+  async cdel() { if (!await sure('Удалить договор?', cur.contract.name)) return; await files('readwrite', s => s.delete(cur.id)).catch(() => {}); cur.contract = null; touch(); render(); }
+};
+function setTray(it, id) { const x = cur.prices.find(p => p.id === id) || db.prices.find(p => p.id === id) || defPrices().find(p => p.id === id); Object.assign(it, { priceId: id, name: x.name, basePrice: x.price, customPrice: false }); }
+function reprice(p) { p.prices = clone(db.prices); for (const i of p.items) { const x = db.prices.find(z => z.id === i.priceId); if (x && x.price != null && !i.customPrice && x.unit === i.unit) i.basePrice = x.price; } }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (b) return A[b.dataset.a]?.(b.dataset.v, b.dataset.w, b);
+  if (e.target.id === 'sheet') $('#sheet').close();
+});
+const isNum = e => e.matches('[data-n],[data-q],[data-p],[data-pp],[data-gn],[data-fp],[data-ln],[data-om],[data-dr],#w-price,#w-qty,#s-depositPercent,#s-small,#s-geo');
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (isNum(t)) {
+    if (/[-−]/.test(t.value)) toast('Отрицательные значения не допускаются');
+    const c = t.value.replace(/[^\d.,\s\u00a0]/g, ''); if (c !== t.value) t.value = c;
+    if (/percent|small|geo/i.test(t.id) && parse(t.value) > 100) t.value = '100';
+    t.classList.remove('bad');
+  }
+  const n = parse(t.value);
+  if (t.id === 'w-unit') document.querySelectorAll('#sheet [data-a=unit]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === t.value.trim()));
+  if ('rn' in d) { R().name = t.value; const c = $('[data-a=room][aria-pressed=true]'); if (c) c.textContent = t.value || 'Помещение'; return touch(); }
+  if (d.fp) { const [i, k] = d.fp.split('-'); G.obj.pts[i][k] = n ?? 0; syncFree(G.obj); polyBefore = Plan.polyOf(G.obj); return touch(); }
+  if (d.gn) { if (n != null || d.o) { G.obj[d.gn] = n == null ? null : d.m ? n / 100 : n; t.classList.toggle('bad', n == null && !d.o); touch(); } return; }
+  if (d.gt) { G.obj[d.gt] = t.type === 'checkbox' ? t.checked : d.i ? +t.value : t.value === '-' ? null : t.value; G.on?.(d.gt); return touch(); }
+  if (d.gl) { G.obj.lay[d.gl] = t.value === '-' ? null : t.value; return touch(); }
+  if (d.om) { putRef(actRef(), d.om, n ?? 0); return touch(); }
+  if (d.dr) { const o = R().plan.objects.find(o => o.id === sel.slice(2)); if (d.dr === 'slope') o.slope = Math.min(20, n ?? 0); else o.drain[d.dr] = 'xy'.includes(d.dr) ? n : n || 1; return touch(); }
+  if (d.ln) { setLay(d.ln, n == null ? (d.ln === 'top' ? null : 0) : n); return touch(); }
+  if (d.lt) { layOf().tile = t.value === '-' ? null : t.value; touch(); return render(); }
+  if (t.id === 'q') { q = t.value; return listObjs(); }
+  if (d.f) { cur[d.f] = t.value; t.classList.remove('bad'); if (d.f === 'clientName') $('.ttl').textContent = t.value || 'Новая смета'; return touch(); }
+  if (d.n) { const ks = d.n.split('.'), l = ks.pop(); let o = cur; for (const k of ks) o = o[k]; o[l] = n ?? (/ercent/.test(d.n) ? 0 : null); return touch(); }
+  if (d.q) { const i = item(d.q); i.quantity = n; i.src = null; return touch(); }
+  if (d.p) { const i = item(d.p); i.basePrice = n; i.customPrice = true; return touch(); }
+  if (d.pp) { db.prices.find(x => x.id === d.pp).price = n; t.classList.toggle('bad', n == null); return saveDb(); }
+  if (d.s) { const s = db.settings; if (d.s === 'small' || d.s === 'geo') s.modPercent[d.s] = n ?? 0; else s[d.s] = d.s === 'depositPercent' ? n ?? 0 : t.value; return saveDb(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'sort') { sort = t.value; listObjs(); }
+  if (t.dataset.pu) { const x = db.prices.find(x => x.id === t.dataset.pu); if (t.value === '+') { t.value = x.unit; workForm({ item: x }); $('#w-unit').focus(); } else { x.unit = t.value; saveDb(); } }
+  if (cur && step === 'plan' && t.dataset.n?.includes('dimensions')) setTimeout(() => cur && step === 'plan' && !doc && render(), 0);
+});
+document.addEventListener('focusin', e => { if (isNum(e.target)) setTimeout(() => e.target.select?.(), 0); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) writeDraft(); });
+addEventListener('pagehide', writeDraft);
+addEventListener('storage', e => { if (e.key === KEY) { loadDb(); if (!cur && !document.activeElement?.matches('input')) render(); } });
+
+/* ───────── Запуск ───────── */
+loadDb();
+if (DEMO && !lsGet(KEY)) sample();
+try { const d = JSON.parse(lsGet(DRAFT)); if (d?.p) { cur = cleanProject(d.p); isNew = !!d.isNew; step = STEPS.some(s => s[0] === d.step) ? d.step : 'obj'; dirty = true; toast('Продолжаем несохранённую смету'); } } catch { /* черновик повреждён */ }
+render();
+if ('serviceWorker' in navigator && /^http/.test(location.protocol) && !DEMO) {
+  const had = !!navigator.serviceWorker.controller; let once = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !once) { once = true; writeDraft(); location.reload(); } }); // пришла новая версия
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => document.hidden || r.update().catch(() => {}))).catch(() => {});
+}
+})();} catch (e) {
+  document.getElementById('view').innerHTML = '<p class="note err">Приложение не запустилось. Обновите страницу. Сметы на устройстве не удалены.</p><pre class="sm" style="white-space:pre-wrap"></pre>';
+  document.querySelector('#view pre').textContent = String(e && e.stack || e);
+}
+</script>
+</body>
+</html>
